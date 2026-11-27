@@ -1,9 +1,12 @@
 import { pick, shuffle, randInt } from '../games/shared';
 import type { DeutschId } from './games';
-import { past, present, IRREGULAR, PRONOUN, type Person } from './verben';
+import { past, present, IRREGULAR, PRONOUN, isHeftVerb, type Person } from './verben';
+import { drawH, inSet, pickH } from './heft';
 import {
   ANIMALS, ARTICLE, COMPARE, COMPOUND_ADJ, COMPOUND_NOUNS, COMPOUND_OPPOSITES, ENDING, EVENTS,
   IG_LICH, INDEF, NOUNS, OPPOSITES, PICTURE_OPPOSITES, PLURALS, VERB_ADJ, WRONG_COMPARE,
+  HEFT_ANIMALS, HEFT_COMPOUNDS, HEFT_IG_LICH, HEFT_NOUNS, HEFT_SPELL, SAGE, SPELL_IG, SPELL_LICH,
+  isHeftPair, isHeftRow,
 } from './adjektive';
 
 // Aufgaben fuer Deutsch. Wie in Rechenland beschreibt jede Aufgabe sich selbst
@@ -50,6 +53,8 @@ export interface DTask {
   sort?: { columns: string[]; items: { word: string; col: number; after?: string }[] };
   // Aus Kaertchen ein Wort bauen
   build?: { tiles: string[]; answer: string[]; result: string };
+  // Im Text die gesuchten Woerter antippen (target = gesucht)
+  mark?: { title: string; tokens: { t: string; target?: boolean }[] };
 }
 
 // Antwort plus Ablenker, gemischt und ohne Doppelte
@@ -67,20 +72,23 @@ const OTHER: Record<Person, Person> = { ich: 'wir', du: 'ihr', er: 'sie', wir: '
 // ═══════════════════ VERBEN ═══════════════════
 
 // Saetze "Heute … / Frueher …" (S. 26) — p ist die Person des Subjekts.
-const FH: { v: string; p: Person; heute: string; frueher: string }[] = [
-  { v: 'hören', p: 'sie', heute: 'Heute _ viele Menschen Musik im Internet.', frueher: 'Früher _ viele Menschen Musik auf Schallplatten.' },
-  { v: 'nutzen', p: 'sie', heute: 'Heute _ viele Menschen das Auto.', frueher: 'Früher _ die Menschen Kutsche und Pferd.' },
-  { v: 'schicken', p: 'sie', heute: 'Heute _ viele Menschen Nachrichten als E-Mail.', frueher: 'Früher _ die Menschen Nachrichten als Brief.' },
-  { v: 'suchen', p: 'sie', heute: 'Heute _ die Menschen Informationen im Internet.', frueher: 'Früher _ die Menschen Informationen im Lexikon.' },
-  { v: 'schreiben', p: 'sie', heute: 'Heute _ die Kinder in Hefte.', frueher: 'Früher _ die Kinder auf Schiefertafeln.' },
-  { v: 'tragen', p: 'sie', heute: 'Heute _ die Kinder Turnschuhe.', frueher: 'Früher _ die Kinder oft Holzschuhe.' },
+// heft: Saetze von S. 26 und S. 29/30 (Baustelle, Schule frueher)
+const FH: { v: string; p: Person; heute: string; frueher: string; heft?: true }[] = [
+  { v: 'hören', p: 'sie', heute: 'Heute _ viele Menschen Musik im Internet.', frueher: 'Früher _ viele Menschen Musik auf Schallplatten.', heft: true },
+  { v: 'nutzen', p: 'sie', heute: 'Heute _ viele Menschen das Auto.', frueher: 'Früher _ die Menschen Kutsche und Pferd.', heft: true },
+  { v: 'schicken', p: 'sie', heute: 'Heute _ viele Menschen Nachrichten als E-Mail.', frueher: 'Früher _ die Menschen Nachrichten als Brief.', heft: true },
+  { v: 'suchen', p: 'sie', heute: 'Heute _ die Menschen Informationen im Internet.', frueher: 'Früher _ die Menschen Informationen im Lexikon.', heft: true },
+  { v: 'schreiben', p: 'sie', heute: 'Heute _ die Kinder in Hefte.', frueher: 'Früher _ die Kinder auf Schiefertafeln.', heft: true },
+  { v: 'tragen', p: 'sie', heute: 'Heute _ die Jungen lange Hosen.', frueher: 'Früher _ die Jungen kurze Hosen.', heft: true },
+  { v: 'müssen', p: 'sie', heute: 'Heute _ nicht mehr alle beim Hausbau anpacken.', frueher: 'Früher _ alle beim Hausbau anpacken.', heft: true },
+  { v: 'transportieren', p: 'er', heute: 'Heute _ ein Kran die Materialien.', frueher: 'Früher _ ein Pferdewagen die Materialien.', heft: true },
   { v: 'kochen', p: 'er', heute: 'Heute _ Oma auf dem Herd.', frueher: 'Früher _ Oma über dem Feuer.' },
-  { v: 'fahren', p: 'sie', heute: 'Heute _ die Bauarbeiter den Sand mit dem Muldenkipper.', frueher: 'Früher _ die Bauarbeiter die Steine mit der Schubkarre.' },
+  { v: 'fahren', p: 'sie', heute: 'Heute _ die Bauarbeiter den Sand mit dem Muldenkipper.', frueher: 'Früher _ die Bauarbeiter die Steine mit der Schubkarre.', heft: true },
   { v: 'ziehen', p: 'er', heute: 'Heute _ ein Kran die Balken auf das Dach.', frueher: 'Früher _ ein Pferd die Balken auf die Baustelle.' },
   { v: 'telefonieren', p: 'er', heute: 'Heute _ Mama mit dem Handy.', frueher: 'Früher _ Mama mit einem Telefon mit Kabel.' },
   { v: 'lesen', p: 'er', heute: 'Heute _ Opa die Zeitung auf dem Tablet.', frueher: 'Früher _ Opa die Zeitung auf Papier.' },
-  { v: 'gehen', p: 'sie', heute: 'Heute _ Mädchen und Jungen in eine Klasse.', frueher: 'Früher _ Mädchen und Jungen oft in getrennte Klassen.' },
-  { v: 'sitzen', p: 'sie', heute: 'Heute _ die Kinder an Tischen.', frueher: 'Früher _ die Kinder in langen Schulbänken.' },
+  { v: 'gehen', p: 'sie', heute: 'Heute _ Mädchen und Jungen in eine Klasse.', frueher: 'Früher _ Mädchen und Jungen oft in getrennte Klassen.', heft: true },
+  { v: 'sitzen', p: 'sie', heute: 'Heute _ die Kinder an Tischen.', frueher: 'Früher _ die Kinder in langen Schulbänken.', heft: true },
   { v: 'waschen', p: 'er', heute: 'Heute _ die Waschmaschine die Wäsche.', frueher: 'Früher _ man die Wäsche mit der Hand.' },
   { v: 'spielen', p: 'sie', heute: 'Heute _ viele Kinder am Computer.', frueher: 'Früher _ die Kinder mit Murmeln.' },
   { v: 'bauen', p: 'sie', heute: 'Heute _ große Maschinen die Häuser.', frueher: 'Früher _ die Menschen alles mit der Hand.' },
@@ -92,8 +100,10 @@ const FH: { v: string; p: Person; heute: string; frueher: string }[] = [
   { v: 'kommen', p: 'ihr', heute: 'Heute _ ihr mit dem Bus.', frueher: 'Gestern _ ihr mit dem Fahrrad.' },
 ];
 
+const isH = (x: { heft?: true }) => !!x.heft;
+
 const toPast = (): DTask => {
-  const s = pick(FH);
+  const s = pickH(FH, isH);
   const answer = past(s.v, s.p);
   const [before, after] = split(s.frueher);
   return {
@@ -107,7 +117,7 @@ const toPast = (): DTask => {
 };
 
 const toPresent = (): DTask => {
-  const s = pick(FH);
+  const s = pickH(FH, isH);
   const answer = present(s.v, s.p);
   const [before, after] = split(s.heute);
   return {
@@ -121,7 +131,7 @@ const toPresent = (): DTask => {
 };
 
 const whichTense = (): DTask => {
-  const s = pick(FH);
+  const s = pickH(FH, isH);
   const isPast = Math.random() < 0.5;
   const sentence = isPast ? fill(s.frueher, past(s.v, s.p)) : fill(s.heute, present(s.v, s.p));
   const answer = isPast ? 'Vergangenheit' : 'Gegenwart';
@@ -136,7 +146,7 @@ const whichTense = (): DTask => {
 };
 
 const sortTenses = (): DTask => {
-  const vs = shuffle(FH.filter(s => s.v !== 'sein' && s.v !== 'haben')).slice(0, 6);
+  const vs = drawH(FH.filter(s => s.v !== 'sein' && s.v !== 'haben'), isH, 6);
   const items = vs.map((s, i) => {
     const p = pick(['ich', 'du', 'er', 'wir', 'ihr', 'sie'] as Person[]);
     const isPast = i % 2 === 0;
@@ -155,7 +165,7 @@ const sortTenses = (): DTask => {
 const anyPerson = () => pick(['ich', 'du', 'er', 'wir', 'ihr', 'sie'] as Person[]);
 
 const findInfinitive = (): DTask => {
-  const v = pick(IRREGULAR);
+  const v = pickH(IRREGULAR, isHeftVerb);
   const p = anyPerson();
   const form = `${p === 'er' ? pick(['er', 'sie', 'es']) : PRONOUN[p]} ${past(v, p)}`;
   return {
@@ -169,7 +179,7 @@ const findInfinitive = (): DTask => {
 };
 
 const makePast = (): DTask => {
-  const v = pick(IRREGULAR);
+  const v = pickH(IRREGULAR, isHeftVerb);
   const p = anyPerson();
   const answer = past(v, p);
   return {
@@ -183,7 +193,7 @@ const makePast = (): DTask => {
 };
 
 const sortFamily = (): DTask => {
-  const vs = shuffle(IRREGULAR).slice(0, 2);
+  const vs = drawH(IRREGULAR, isHeftVerb, 2);
   const items = vs.flatMap(v => {
     const [p1, p2] = shuffle(['ich', 'du', 'er', 'wir', 'ihr', 'sie'] as Person[]);
     return [
@@ -202,7 +212,7 @@ const sortFamily = (): DTask => {
 };
 
 const pairFamily = (): DTask => {
-  const vs = shuffle(IRREGULAR).slice(0, 4);
+  const vs = drawH(IRREGULAR, isHeftVerb, 4);
   const left = vs.map(v => { const p = anyPerson(); return `${PRONOUN[p]} ${past(v, p)}`; });
   return {
     id: `vf-pa-${vs.join()}`, topic: 'unregelmaessig',
@@ -262,22 +272,24 @@ const haveBePairs = (): DTask => {
 
 // ── Geschichten (S. 29/30): ein ganzer Text in der Vergangenheit ──
 type VGap = { v: string; p: Person };
-const STORIES: { title: string; parts: (string | VGap)[] }[] = [
+// heft: die beiden Texte von S. 29/30 (nacherzaehlt) und der Kindergeburtstag (S. 30 ②)
+const STORIES: { title: string; parts: (string | VGap)[]; heft?: true }[] = [
   { title: 'Schule vor hundert Jahren', parts: [
     'Vor hundert Jahren ', { v: 'gehen', p: 'sie' }, ' die Kinder zu Fuß zur Schule. Sie ',
     { v: 'tragen', p: 'sie' }, ' oft Holzschuhe. Im Klassenzimmer ', { v: 'stehen', p: 'er' },
     ' ein großer Ofen. Die Kinder ', { v: 'schreiben', p: 'sie' }, ' auf kleinen Schiefertafeln. Mädchen und Jungen ',
-    { v: 'sitzen', p: 'sie' }, ' getrennt. Der Lehrer ', { v: 'sein', p: 'er' }, ' sehr streng.'] },
+    { v: 'sitzen', p: 'sie' }, ' getrennt. Der Lehrer ', { v: 'sein', p: 'er' }, ' sehr streng.'], heft: true },
   { title: 'Auf der Baustelle damals', parts: [
     'Früher ', { v: 'geben', p: 'er' }, ' es kaum Maschinen. Die Menschen ', { v: 'arbeiten', p: 'sie' },
-    ' zusammen. Auch die Nachbarn ', { v: 'helfen', p: 'sie' }, ' mit. Die Zimmerleute ',
+    ' zusammen. Beim Hausbau ', { v: 'müssen', p: 'sie' }, ' alle anpacken. Auch die Nachbarn ',
+    { v: 'helfen', p: 'sie' }, ' mit. Kein Kran ', { v: 'transportieren', p: 'er' }, ' die Steine. Die Zimmerleute ',
     { v: 'ziehen', p: 'sie' }, ' die Balken von Hand auf das Dach. Dann ', { v: 'schlagen', p: 'sie' },
-    ' sie Holznägel ein.'] },
+    ' sie Holznägel ein und ', { v: 'decken', p: 'sie' }, ' das Dach mit Schieferplatten.'], heft: true },
   { title: 'Lenas Geburtstag', parts: [
     'Am Samstag ', { v: 'feiern', p: 'er' }, ' Lena Geburtstag. Alle Kinder ', { v: 'essen', p: 'sie' },
     ' Kuchen und ', { v: 'trinken', p: 'sie' }, ' Limo. Danach ', { v: 'singen', p: 'sie' },
     ' sie Lieder und ', { v: 'tanzen', p: 'sie' }, ' im Garten. Lena ', { v: 'bekommen', p: 'er' },
-    ' viele Geschenke. Am Abend ', { v: 'sein', p: 'sie' }, ' alle müde.'] },
+    ' viele Geschenke. Am Abend ', { v: 'sein', p: 'sie' }, ' alle müde.'], heft: true },
   { title: 'Ausflug in den Zoo', parts: [
     'Am Montag ', { v: 'fahren', p: 'er' }, ' die Klasse 3b in den Zoo. Zuerst ', { v: 'sehen', p: 'sie' },
     ' die Kinder die Pandas. Ein Panda ', { v: 'schlafen', p: 'er' }, ' in der Sonne. Max ',
@@ -291,7 +303,7 @@ const STORIES: { title: string; parts: (string | VGap)[] }[] = [
 ];
 
 const story = (): DTask => {
-  const st = pick(STORIES);
+  const st = pickH(STORIES, isH);
   const parts = st.parts.map(x => {
     if (typeof x === 'string') return x;
     const answer = past(x.v, x.p);
@@ -311,7 +323,7 @@ const story = (): DTask => {
 const opposite = (w: string) => { const p = OPPOSITES.find(([a, b]) => a === w || b === w); return p ? (p[0] === w ? p[1] : p[0]) : undefined; };
 
 const findOpposite = (): DTask => {
-  const [a, b] = shuffle(pick(OPPOSITES));
+  const [a, b] = shuffle(pickH(OPPOSITES, isHeftPair));
   const others = shuffle(OPPOSITES.filter(p => !p.includes(a))).slice(0, 2).map(p => pick(p));
   return {
     id: `ge-${a}`, topic: 'gegenteil',
@@ -323,7 +335,7 @@ const findOpposite = (): DTask => {
 };
 
 const pictureOpposite = (): DTask => {
-  const pr = pick(PICTURE_OPPOSITES);
+  const pr = pickH(PICTURE_OPPOSITES, isH);
   const [x, y] = Math.random() < 0.5 ? [pr.a, pr.b] : [pr.b, pr.a];
   const other = pick(OPPOSITES.filter(p => !p.includes(x[2]) && !p.includes(y[2])));
   return {
@@ -337,7 +349,7 @@ const pictureOpposite = (): DTask => {
 };
 
 const pairOpposites = (): DTask => {
-  const ps = shuffle(OPPOSITES).slice(0, 4).map(p => shuffle(p));
+  const ps = drawH(OPPOSITES, isHeftPair, 4).map(p => shuffle(p));
   return {
     id: `gpa-${ps.map(p => p[0]).join()}`, topic: 'gegenteil',
     prompt: 'Finde die Gegensatzpaare.',
@@ -350,7 +362,7 @@ const pairOpposites = (): DTask => {
 // ── Tierraetsel (S. 31) ──
 const animalRiddle = (): DTask => {
   for (let tries = 0; tries < 40; tries++) {
-    const t = pick(ANIMALS);
+    const t = pickH(ANIMALS, a => HEFT_ANIMALS.has(a.name));
     const a1 = pick(t.adj);
     const a2 = pick(t.adj.filter(a => a !== a1));
     // Ablenker teilen am liebsten das erste Adjektiv — dann braucht man das zweite.
@@ -375,7 +387,7 @@ const animalRiddle = (): DTask => {
 // Muster, die sicher nicht passen. Farben wie "grau" waeren beim Igel strittig.
 const PATTERN_POOL = ['bunt', 'gestreift', 'stachelig'];
 const describeAnimal = (): DTask => {
-  const t = pick(ANIMALS);
+  const t = pickH(ANIMALS, a => HEFT_ANIMALS.has(a.name));
   const answer = pick(t.adj);
   const wrong = [
     ...shuffle(t.adj.map(opposite).filter((x): x is string => !!x && !t.adj.includes(x))),
@@ -397,7 +409,7 @@ const describeAnimal = (): DTask => {
 const inflect = (a: string, end: string) => (a.endsWith('e') ? a + end.slice(1) : a + end);
 
 const fitEnding = (): DTask => {
-  const n = pick(NOUNS);
+  const n = pickH(NOUNS, isH);
   const a = pick(n.adj);
   const answer = inflect(a, ENDING[n.g]);
   return {
@@ -410,7 +422,7 @@ const fitEnding = (): DTask => {
 };
 
 const fitPhrase = (): DTask => {
-  const n = pick(NOUNS);
+  const n = pickH(NOUNS, isH);
   const a = pick(n.adj);
   const answer = `${INDEF[n.g]} ${inflect(a, ENDING[n.g])} ${n.noun}`;
   const wrong = (['m', 'n', 'f'] as const).filter(g => g !== n.g).map(g => `${INDEF[g]} ${inflect(a, ENDING[g])} ${n.noun}`);
@@ -447,8 +459,9 @@ const igLichWrong = (x: { adj: string; plain?: string }) => {
   return [x.plain ?? sound, swapped];
 };
 
+const isHeftIg = (x: { adj: string }) => HEFT_IG_LICH.has(x.adj);
 const igLich = (): DTask => {
-  const x = pick(IG_LICH);
+  const x = pickH(IG_LICH, isHeftIg);
   return {
     id: `il-${x.adj}`, topic: 'ig-lich',
     prompt: 'Bilde aus dem Nomen ein Adjektiv.',
@@ -462,8 +475,8 @@ const igLich = (): DTask => {
 };
 
 const sortIgLich = (): DTask => {
-  const ig = shuffle(IG_LICH.filter(isIg)).slice(0, 3);
-  const lich = shuffle(IG_LICH.filter(x => !isIg(x))).slice(0, 3);
+  const ig = drawH(IG_LICH.filter(isIg), isHeftIg, 3);
+  const lich = drawH(IG_LICH.filter(x => !isIg(x)), isHeftIg, 3);
   const items = shuffle([...ig, ...lich]).map(x => ({ word: x.noun, col: isIg(x) ? 0 : 1, after: x.adj }));
   return {
     id: `ils-${items.map(i => i.word).join()}`, topic: 'ig-lich',
@@ -471,6 +484,23 @@ const sortIgLich = (): DTask => {
     sort: { columns: ['-ig', '-lich'], items },
     hint: 'Probier beide aus und hör genau hin: mutig oder mutlich? Was klingt wie ein echtes Wort?',
     solution: items.map(i => `${i.word} → ${i.after}`).join(' · '),
+  };
+};
+
+// Am Wortende hoert man bei -ig oft "ich". Verlaengern hilft: schwierig → schwierige.
+const spellIg = (): DTask => {
+  const word = pickH([...SPELL_IG, ...SPELL_LICH], inSet(HEFT_SPELL));
+  const ig = word.endsWith('ig');
+  const root = word.replace(/(ig|lich)$/, '');
+  const wrong = ig ? [root + 'ich', root + 'lich'] : [root + 'lig', root + 'ig'];
+  return {
+    id: `sp-${word}`, topic: 'ig-lich',
+    prompt: 'Wie schreibt man das Wort richtig?',
+    choice: { options: opts(word, ...wrong), answer: word },
+    hint: ig
+      ? `Verlängere das Wort: ${word} → ${word}e. Jetzt hörst du das g!`
+      : 'Hörst du am Ende deutlich „-lich“? Dann schreibst du -lich.',
+    solution: ig ? `${word} (verlängert: ${word}e)` : word,
   };
 };
 
@@ -501,7 +531,7 @@ const igStory = (): DTask => {
 // ── Vergleichsstufen (S. 36/37) ──
 const STUFE = ['Grundstufe', '1. Vergleichsstufe', '2. Vergleichsstufe'];
 const missingForm = (): DTask => {
-  const row = pick(COMPARE);
+  const row = pickH(COMPARE, isHeftRow);
   const k = randInt(1, 2);
   const answer = row[k];
   const wrong = WRONG_COMPARE[row[0]];
@@ -522,7 +552,7 @@ const NAMES = ['Lena', 'Max', 'Mia', 'Paul', 'Emma', 'Jonas', 'Nele', 'Ben'];
 const deNum = (n: number, unit: string) => `${unit === 'm' ? n.toFixed(2).replace('.', ',') : n} ${unit}`;
 
 const contest = (): DTask => {
-  const ev = pick(EVENTS);
+  const ev = pickH(EVENTS, e => e.name !== 'Hochsprung');
   const kids = shuffle(NAMES).slice(0, 3);
   const vals = shuffle([...ev.values]).slice(0, 3);
   const cards = kids.map((name, i) => ({ name, value: deNum(vals[i], ev.unit) }));
@@ -572,7 +602,7 @@ const goodBetter = (): DTask => {
 };
 
 const sortStufen = (): DTask => {
-  const rows = shuffle(COMPARE).slice(0, 6);
+  const rows = drawH(COMPARE, isHeftRow, 6);
   const items = rows.map((r, i) => ({ word: r[i % 3], col: i % 3 }));
   return {
     id: `vs-${items.map(i => i.word).join()}`, topic: 'vergleich',
@@ -587,7 +617,7 @@ const sortStufen = (): DTask => {
 const buildAdjective = (): DTask => {
   const verbal = Math.random() < 0.3;
   const pool = verbal ? VERB_ADJ : COMPOUND_ADJ;
-  const c = pick(pool);
+  const c = pickH(pool, x => verbal || HEFT_COMPOUNDS.has(x.join));
   const other = pick(pool.filter(o => o !== c && o.parts[0] !== c.parts[0] && o.parts[1] !== c.parts[1]));
   return {
     id: `bk-${c.join}`, topic: 'zusammen',
@@ -601,7 +631,7 @@ const buildAdjective = (): DTask => {
 };
 
 const smallOrCapital = (): DTask => {
-  const c = pick(COMPOUND_ADJ.filter(x => x.thing));
+  const c = pickH(COMPOUND_ADJ.filter(x => x.thing), x => HEFT_COMPOUNDS.has(x.join));
   return {
     id: `kl-${c.join}`, topic: 'zusammen',
     prompt: 'Groß oder klein? Wähle die richtige Schreibweise.',
@@ -623,7 +653,7 @@ const compoundOpposites = (): DTask => {
 };
 
 const compoundNoun = (): DTask => {
-  const c = pick(COMPOUND_NOUNS);
+  const c = pickH(COMPOUND_NOUNS, x => HEFT_NOUNS.has(x.word));
   const o = pick(COMPOUND_NOUNS.filter(x => x.adj !== c.adj && x.noun !== c.noun));
   return {
     id: `kn-${c.word}`, topic: 'zusammen',
@@ -632,6 +662,26 @@ const compoundNoun = (): DTask => {
     build: { tiles: shuffle([c.adj, c.noun, o.adj, o.noun]), answer: [c.adj, c.noun], result: c.word },
     hint: 'Erst das Adjektiv, dann das Nomen. Das neue Wort ist ein Nomen — darum schreibt man es groß.',
     solution: `${c.adj} + ${c.noun} = ${c.word}`,
+  };
+};
+
+// Die Sage von der Burg Reußenstein: zusammengesetzte Nomen oder Adjektive antippen
+const sage = (): DTask => {
+  const want = Math.random() < 0.5 ? 'N' : 'A';
+  const tokens = SAGE.text.split(/(\[[NA]:[^\]]+\]|\s+)/).filter(t => t && !/^\s+$/.test(t)).map(t => {
+    const m = /^\[([NA]):(.+)\]$/.exec(t);
+    return m ? { t: m[2], target: m[1] === want } : { t };
+  });
+  const targets = tokens.filter(x => x.target).map(x => x.t);
+  const what = want === 'N' ? 'zusammengesetzten Nomen' : 'zusammengesetzten Adjektive';
+  return {
+    id: `sage-${want}`, topic: 'zusammen',
+    prompt: `Tippe alle ${what} an (${targets.length} Stück).`,
+    mark: { title: SAGE.title, tokens },
+    hint: want === 'N'
+      ? 'Zusammengesetzte Nomen schreibt man groß und bestehen aus zwei Wörtern: Aussicht + Turm = Aussichtsturm.'
+      : 'Zusammengesetzte Adjektive schreibt man klein und bestehen aus zwei Wörtern: Baum + lang = baumlang.',
+    solution: targets.join(', '),
   };
 };
 
@@ -647,15 +697,15 @@ export const DEUTSCH_TASKS: Record<Exclude<DeutschId, 'deutsch-test'>, Gen[]> = 
   tierraetsel: [animalRiddle, animalRiddle, describeAnimal],
   gegenteil: [findOpposite, pictureOpposite, pictureOpposite, pairOpposites],
   endungen: [fitEnding, fitEnding, fitPhrase, fitPlural],
-  'ig-lich': [igLich, igLich, igLich, sortIgLich, igStory],
+  'ig-lich': [igLich, igLich, igLich, spellIg, spellIg, sortIgLich, igStory],
   vergleich: [missingForm, missingForm, contest, contest, goodBetter, sortStufen],
-  baukasten: [buildAdjective, buildAdjective, smallOrCapital, compoundOpposites, compoundNoun],
+  baukasten: [buildAdjective, buildAdjective, smallOrCapital, compoundOpposites, compoundNoun, sage],
 };
 
 // Der Test: von jedem Thema eine kurze Aufgabe (ohne lange Geschichten)
 export const TEST_PLAN: Gen[] = [
   toPast, whichTense, findInfinitive, makePast, haveBeGap, animalRiddle, findOpposite,
-  fitEnding, igLich, missingForm, contest, buildAdjective,
+  fitEnding, igLich, spellIg, missingForm, contest, buildAdjective,
 ];
 
 // Welches Haus uebt ein Thema — fuer "Noch üben" und die Tafel

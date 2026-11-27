@@ -1,4 +1,7 @@
 // Woerter fuer Lernportion 4 "Adjektive" (Deutschheft S. 31–40).
+//
+// Was auf den Heftseiten steht, ist in den HEFT_…-Mengen vermerkt und kommt
+// dreimal so oft dran wie die Ergaenzungen (siehe heft.ts).
 
 // ── Gegensatzpaare (S. 32) ──
 // Jedes Wort kommt nur in einem Paar vor — sonst haette "alt" zwei richtige
@@ -11,14 +14,19 @@ export const OPPOSITES: [string, string][] = [
   ['früh', 'spät'], ['teuer', 'billig'], ['gesund', 'krank'], ['richtig', 'falsch'],
   ['alt', 'jung'], ['mutig', 'ängstlich'], ['glatt', 'rau'], ['viel', 'wenig'],
 ];
+// S. 32: die Hosen von Can und Paul und "Was leicht ist, ist nicht …"
+export const HEFT_OPPOSITES = new Set(['leicht', 'weich', 'warm', 'schnell', 'sauber', 'lang', 'hell', 'weit', 'bunt']);
+export const isHeftPair = (p: readonly [string, string]) => HEFT_OPPOSITES.has(p[0]);
 
 // Bild-Saetze: "Die Schnecke ist langsam. Der Gepard ist ___."
-export const PICTURE_OPPOSITES: { a: [string, string, string]; b: [string, string, string] }[] = [
-  { a: ['🐌', 'Die Schnecke', 'langsam'], b: ['🐆', 'Der Gepard', 'schnell'] },
-  { a: ['🐘', 'Der Elefant', 'schwer'], b: ['🪶', 'Die Feder', 'leicht'] },
-  { a: ['🪨', 'Der Stein', 'hart'], b: ['🧸', 'Der Teddy', 'weich'] },
-  { a: ['☀️', 'Der Sommer', 'warm'], b: ['❄️', 'Der Winter', 'kalt'] },
-  { a: ['🌙', 'Die Nacht', 'dunkel'], b: ['🌞', 'Der Tag', 'hell'] },
+// heft: Bilder und Woerter wie auf S. 32 (Stein, Schnecke, Schneeflocke …)
+export const PICTURE_OPPOSITES: { a: [string, string, string]; b: [string, string, string]; heft?: true }[] = [
+  { a: ['🐌', 'Die Schnecke', 'langsam'], b: ['🐆', 'Der Gepard', 'schnell'], heft: true },
+  { a: ['🐘', 'Der Elefant', 'schwer'], b: ['🪶', 'Die Feder', 'leicht'], heft: true },
+  { a: ['🪨', 'Der Stein', 'hart'], b: ['🧸', 'Der Teddy', 'weich'], heft: true },
+  { a: ['☀️', 'Der Sommer', 'warm'], b: ['❄️', 'Der Winter', 'kalt'], heft: true },
+  { a: ['🌙', 'Die Nacht', 'dunkel'], b: ['🌞', 'Der Tag', 'hell'], heft: true },
+  { a: ['🧼', 'Die frisch gewaschene Hose', 'sauber'], b: ['🤸', 'Die Hose nach dem Spielen', 'schmutzig'], heft: true },
   { a: ['🦒', 'Die Giraffe', 'groß'], b: ['🐭', 'Die Maus', 'klein'] },
   { a: ['🥁', 'Die Trommel', 'laut'], b: ['🤫', 'Das Flüstern', 'leise'] },
   { a: ['🛁', 'Das Badewasser', 'nass'], b: ['🏜️', 'Die Wüste', 'trocken'] },
@@ -31,6 +39,8 @@ export const PICTURE_OPPOSITES: { a: [string, string, string]; b: [string, strin
 // ── Tierraetsel (S. 31) ──
 // Jedes Tier mit Eigenschaften, die ein Drittklaessler sicher zuordnen kann.
 export interface Animal { name: string; emoji: string; adj: string[]; }
+// Die sechs Tiere von S. 31 (aus der Hummel wird die bekanntere Biene)
+export const HEFT_ANIMALS = new Set(['Tiger', 'Schmetterling', 'Nashorn', 'Biene', 'Hai', 'Papagei']);
 // Bewusst ohne Woerter, die fast jedes Tier sein kann (schnell, leicht,
 // gefaehrlich) — sonst haette ein Raetsel zwei richtige Antworten.
 export const ANIMALS: Animal[] = [
@@ -55,21 +65,23 @@ export const ANIMALS: Animal[] = [
 // ── Adjektive anpassen (S. 33) ──
 // ein runder Fußball (der), ein tolles Buch (das), eine süße Mandarine (die)
 export type Genus = 'm' | 'n' | 'f';
-export const NOUNS: { noun: string; g: Genus; adj: string[] }[] = [
-  { noun: 'Fußball',  g: 'm', adj: ['rund', 'neu', 'rot'] },
-  { noun: 'Rock',     g: 'm', adj: ['bunt', 'lang', 'kurz', 'grün'] },
-  { noun: 'Wecker',   g: 'm', adj: ['laut', 'alt', 'rund'] },
-  { noun: 'Schuh',    g: 'm', adj: ['neu', 'braun', 'groß'] },
+// Die zehn Nomen von S. 33 tragen die Adjektive aus dem Heft (rund, stabil,
+// witzig, toll, grün, frisch, süß, groß, laut, interessant).
+export const NOUNS: { noun: string; g: Genus; adj: string[]; heft?: true }[] = [
+  { noun: 'Fußball',  g: 'm', adj: ['rund', 'toll', 'groß'], heft: true },
+  { noun: 'Rock',     g: 'm', adj: ['grün', 'toll', 'witzig'], heft: true },
+  { noun: 'Wecker',   g: 'm', adj: ['laut', 'rund', 'grün'], heft: true },
+  { noun: 'Schuh',    g: 'm', adj: ['groß', 'grün', 'stabil'], heft: true },
+  { noun: 'Fahrrad',  g: 'n', adj: ['stabil', 'toll', 'grün'], heft: true },
+  { noun: 'Buch',     g: 'n', adj: ['witzig', 'interessant', 'toll'], heft: true },
+  { noun: 'Brot',     g: 'n', adj: ['frisch', 'groß'], heft: true },
+  { noun: 'Geschenk', g: 'n', adj: ['toll', 'groß', 'witzig'], heft: true },
+  { noun: 'Mandarine', g: 'f', adj: ['süß', 'frisch', 'groß'], heft: true },
+  { noun: 'Zeitung',  g: 'f', adj: ['interessant', 'witzig', 'frisch'], heft: true },
   { noun: 'Hund',     g: 'm', adj: ['lieb', 'klein', 'braun'] },
   { noun: 'Apfel',    g: 'm', adj: ['rot', 'süß', 'frisch'] },
-  { noun: 'Fahrrad',  g: 'n', adj: ['stabil', 'schnell', 'neu', 'rot'] },
-  { noun: 'Buch',     g: 'n', adj: ['spannend', 'witzig', 'dick', 'interessant'] },
-  { noun: 'Brot',     g: 'n', adj: ['frisch', 'lecker', 'groß'] },
-  { noun: 'Geschenk', g: 'n', adj: ['toll', 'groß', 'schön'] },
   { noun: 'Eis',      g: 'n', adj: ['kalt', 'süß', 'lecker'] },
   { noun: 'Auto',     g: 'n', adj: ['schnell', 'blau', 'leise'] },
-  { noun: 'Mandarine', g: 'f', adj: ['süß', 'frisch', 'saftig'] },
-  { noun: 'Zeitung',  g: 'f', adj: ['dünn', 'interessant', 'neu'] },
   { noun: 'Katze',    g: 'f', adj: ['klein', 'schwarz', 'frech'] },
   { noun: 'Jacke',    g: 'f', adj: ['warm', 'blau', 'dick'] },
   { noun: 'Blume',    g: 'f', adj: ['gelb', 'schön', 'klein'] },
@@ -115,7 +127,23 @@ export const IG_LICH: IgLich[] = [
   { noun: 'die Angst', adj: 'ängstlich', plain: 'angstlich' },
   { noun: 'der Nutzen', adj: 'nützlich', plain: 'nutzlich' },
   { noun: 'das Jahr', adj: 'jährlich', plain: 'jahrlich' },
+  // aus dem Wortspeicher S. 35
+  { noun: 'das Fett', adj: 'fettig' }, { noun: 'der Biss', adj: 'bissig' },
+  { noun: 'die Trauer', adj: 'traurig' },
+  { noun: 'der Fluss', adj: 'flüssig', plain: 'flussig' },
 ];
+// S. 34 (Tabelle), S. 35 (Kirschbaum-Text und Wortspeicher)
+export const HEFT_IG_LICH = new Set([
+  'glücklich', 'mutig', 'schattig', 'witzig', 'windig', 'jugendlich', 'durstig', 'täglich', 'friedlich',
+  'schrecklich', 'sonnig', 'schmutzig', 'gefährlich', 'freundlich', 'sommerlich', 'ruhig', 'natürlich',
+  'hungrig', 'saftig', 'sportlich', 'ängstlich', 'vorsichtig', 'neugierig', 'riesig', 'gemütlich',
+  'sandig', 'nützlich', 'fettig', 'bissig', 'traurig', 'flüssig',
+]);
+// Wortspeicher S. 35 als fertige Woerter: Hoert man am Ende "ich", schreibt
+// man trotzdem -ig (schwierig) — oder eben -lich (glücklich).
+export const SPELL_IG = ['schwierig', 'sonnig', 'flüssig', 'sandig', 'richtig', 'traurig', 'fettig', 'bissig', 'mutig', 'windig', 'hungrig', 'lustig'];
+export const SPELL_LICH = ['nützlich', 'glücklich', 'ängstlich', 'freundlich', 'empfindlich', 'täglich', 'gemütlich', 'natürlich'];
+export const HEFT_SPELL = new Set(['schwierig', 'sonnig', 'flüssig', 'sandig', 'richtig', 'traurig', 'fettig', 'bissig', 'nützlich', 'glücklich', 'ängstlich', 'freundlich', 'empfindlich']);
 
 // ── Vergleichsstufen (S. 36/37) ──
 export const COMPARE: [string, string, string][] = [
@@ -132,6 +160,9 @@ export const COMPARE: [string, string, string][] = [
   ['gut', 'besser', 'am besten'], ['viel', 'mehr', 'am meisten'],
   ['gern', 'lieber', 'am liebsten'],
 ];
+// S. 36 (groß, laut, hoch, alt) und S. 37 (dick, klug, fröhlich, hungrig, wichtig, gut)
+export const HEFT_COMPARE = new Set(['groß', 'laut', 'hoch', 'alt', 'dick', 'klug', 'fröhlich', 'hungrig', 'wichtig', 'gut']);
+export const isHeftRow = (r: readonly [string, string, string]) => HEFT_COMPARE.has(r[0]);
 
 // Falsche, aber naheliegende Formen — genau die Fehler, die Kinder machen
 // (ohne Umlaut, doppelt gesteigert, "gut – guter").
@@ -148,6 +179,7 @@ export const EVENTS = [
   { name: 'Weitsprung', verb: 'springt', adj: 'weit', unit: 'm', higherWins: true, values: [2.4, 2.6, 2.7, 2.8, 2.9, 3.1] },
   { name: 'Weitwurf', verb: 'wirft', adj: 'weit', unit: 'm', higherWins: true, values: [12.5, 14.0, 15.1, 15.9, 18.3, 20.2] },
   { name: '50-m-Lauf', verb: 'läuft', adj: 'schnell', unit: 's', higherWins: false, values: [8, 9, 10, 11, 12] },
+  // Hochsprung steht nur im MK-Tipp, die anderen drei auf den Wettkampfkarten
   { name: 'Hochsprung', verb: 'springt', adj: 'hoch', unit: 'm', higherWins: true, values: [0.8, 0.9, 1.0, 1.1, 1.2] },
 ] as const;
 
@@ -173,6 +205,8 @@ export const COMPOUND_ADJ: Compound[] = [
   { parts: ['Himmel', 'blau'], join: 'himmelblau', thing: 'Das Kleid', meaning: 'so blau wie der Himmel' },
   { parts: ['Honig', 'süß'], join: 'honigsüß', thing: 'Der Tee', meaning: 'so süß wie Honig' },
 ];
+// S. 39: Bilder (Kugel, Stein, Gras, Feder, Zucker, Schnee, Spiegel, Eis) und Gegensatzpaare
+export const HEFT_COMPOUNDS = new Set(['federleicht', 'steinhart', 'grasgrün', 'zuckersüß', 'schneeweiß', 'spiegelglatt', 'eiskalt', 'kugelrund', 'bleischwer', 'butterweich', 'rabenschwarz']);
 // Verb + Adjektiv (S. 39 ③): vom Verb bleibt nur der Stamm (tropfen → tropf)
 export const VERB_ADJ: Compound[] = [
   { parts: ['tropfen', 'nass'], join: 'tropfnass', meaning: 'so nass, dass es tropft' },
@@ -197,6 +231,20 @@ export const COMPOUND_NOUNS: { word: string; adj: string; noun: string; g: Genus
   { word: 'Braunbär', adj: 'braun', noun: 'Bär', g: 'm', emoji: '🐻' },
   { word: 'Grünspecht', adj: 'grün', noun: 'Specht', g: 'm', emoji: '🐦' },
   { word: 'Rothirsch', adj: 'rot', noun: 'Hirsch', g: 'm', emoji: '🦌' },
+  // Ergaenzungen
   { word: 'Schwarzbrot', adj: 'schwarz', noun: 'Brot', g: 'n', emoji: '🍞' },
   { word: 'Kleinstadt', adj: 'klein', noun: 'Stadt', g: 'f', emoji: '🏘️' },
 ];
+export const HEFT_NOUNS = new Set(['Buntspecht', 'Wildschwein', 'Spitzmaus', 'Blaumeise', 'Graureiher', 'Braunbär', 'Grünspecht', 'Rothirsch']);
+
+// ── Die Sage von der Burg Reußenstein (S. 40 ②) ──
+// Nacherzaehlt, mit den zusammengesetzten Woertern aus dem Heft. [N:…] ist
+// ein zusammengesetztes Nomen, [A:…] ein zusammengesetztes Adjektiv.
+export const SAGE = {
+  title: 'Die Sage von der Burg Reußenstein',
+  text: 'Der [A:baumlange] Riese Heim wollte eine Burg bauen. Mit [A:ohrenbetäubender] Stimme rief er ins Tal: '
+    + '„Wer von euch [N:Menschenzwergen] hilft mir?“ Viele [N:Handwerker] kamen, denn der [A:steinreiche] Riese '
+    + 'versprach guten Lohn. Bald stand auf dem [N:Felsgestein] eine [A:riesengroße] Burg. Nur am [N:Klappfenster] '
+    + 'im [A:haushohen] [N:Aussichtsturm] fehlte noch ein Nagel. Ein [A:todesmutiger] Bursche wagte es und schlug '
+    + 'den [N:Eisennagel] ein. Der [A:großzügige] Riese beschenkte ihn reichlich.',
+};

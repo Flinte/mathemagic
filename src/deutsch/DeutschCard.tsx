@@ -49,6 +49,10 @@ export const DeutschCard = ({ task, onDone }: { task: DTask; onDone: OnDone }) =
   // Bauen: angetippte Kaertchen
   const [built, setBuilt] = useState<string[]>([]);
 
+  // Antippen im Text: gefundene Woerter
+  const [found, setFound] = useState<number[]>([]);
+  const markTargets = task.mark?.tokens.map((x, i) => (x.target ? i : -1)).filter(i => i >= 0) ?? [];
+
   const firstTry = () => mistakes === 0 && !helped;
   const done = (ok: boolean) => {
     playSound('correct');
@@ -136,6 +140,15 @@ export const DeutschCard = ({ task, onDone }: { task: DTask; onDone: OnDone }) =
     if (b.length === task.build.answer.length) done(true);
   };
 
+  // ── Im Text antippen ──
+  const tapWord = (i: number) => {
+    if (phase !== 'ask' || !task.mark || found.includes(i)) return;
+    if (!task.mark.tokens[i].target) { miss(`w${i}`); return; }
+    const f = [...found, i];
+    setFound(f);
+    if (f.length === markTargets.length) done(true); else playSound('correct');
+  };
+
   // ── Hilfe: erst Tipp, dann Loesung ──
   const help = () => {
     setHelped(true);
@@ -144,6 +157,7 @@ export const DeutschCard = ({ task, onDone }: { task: DTask; onDone: OnDone }) =
     if (task.pairs) setMatched(task.pairs.left.map((_, i) => i));
     if (task.sort) setPlaced(sortItems.map((_, i) => i));
     if (task.build) setBuilt(task.build.answer);
+    if (task.mark) setFound(markTargets);
     reveal();
   };
 
@@ -278,6 +292,24 @@ export const DeutschCard = ({ task, onDone }: { task: DTask; onDone: OnDone }) =
             ))}
           </div>
         </>
+      )}
+
+      {/* Woerter im Text antippen */}
+      {task.mark && (
+        <div className="dk-story dk-mark">
+          <h3 className="dk-story-title">{task.mark.title}</h3>
+          <p>
+            {task.mark.tokens.map((x, i) => (
+              <span key={i}>
+                <button
+                  className={`dk-word ${found.includes(i) ? (phase === 'reveal' && !x.target ? '' : 'found') : ''} ${phase === 'reveal' && x.target ? 'solution' : ''} ${shake === `w${i}` ? 'shake wrong' : ''}`}
+                  onClick={() => tapWord(i)} disabled={solved}
+                >{x.t}</button>{' '}
+              </span>
+            ))}
+          </p>
+          <p className="dk-howto">{found.length} von {markTargets.length} gefunden</p>
+        </div>
       )}
 
       <div className="tk-feedback-area">

@@ -14,12 +14,23 @@ export const PRONOUN: Record<Person, string> = { ich: 'ich', du: 'du', er: 'er',
 
 export interface Verb {
   inf: string;              // Grundform
+  heft?: true;              // kommt im Deutschheft vor (S. 26–30) — wird oefter gefragt
   past?: string;            // ich/er-Form der Vergangenheit, wenn unregelmaessig (sah)
   te?: string;              // ich/er-Form mit -te, wenn sie nicht aus dem Stamm folgt (wusste, brachte)
   pres?: [string, string];  // Gegenwart du/er, wenn sich der Stamm aendert
 }
 
 const V = (inf: string, past?: string, pres?: [string, string]): Verb => ({ inf, past, pres });
+
+// Was im Heft steht, wird markiert und ist dreimal so oft dran wie die
+// Ergaenzungen (siehe heft.ts).
+const HEFT_VERBS = new Set([
+  'sehen', 'kommen', 'schreiben', 'schreien', 'sprechen', 'rufen', 'gießen', 'essen', 'helfen', 'stehen',
+  'schwimmen', 'lassen', 'liegen', 'fahren', 'bekommen', 'bleiben', 'sitzen', 'trinken', 'gehen', 'lesen',
+  'tragen', 'ziehen', 'binden', 'singen', 'schlafen', 'geben', 'schlagen', 'wissen', 'müssen',
+  'hören', 'nutzen', 'schicken', 'suchen', 'spielen', 'sagen', 'kratzen', 'glauben', 'fragen', 'machen',
+  'tanzen', 'arbeiten', 'decken', 'transportieren',
+]);
 
 export const VERBS: Verb[] = [
   // unregelmaessig — aus dem Heft S. 27/28 und ein paar haeufige dazu
@@ -61,13 +72,15 @@ export const VERBS: Verb[] = [
   V('kratzen'), V('glauben'), V('fragen'), V('machen'), V('tanzen'), V('arbeiten'),
   V('decken'), V('lachen'), V('malen'), V('kaufen'), V('wohnen'), V('bauen'),
   V('kochen'), V('feiern'), V('klettern'), V('telefonieren'), V('basteln'), V('turnen'),
-  V('putzen'), V('holen'), V('zeigen'), V('warten'),
+  V('putzen'), V('holen'), V('zeigen'), V('warten'), V('transportieren'),
 ];
 // Verben mit -te, deren Stamm sich trotzdem aendert
 VERBS.push(
   { inf: 'wissen', te: 'wusste' }, { inf: 'bringen', te: 'brachte' }, { inf: 'denken', te: 'dachte' },
-  { inf: 'rennen', te: 'rannte' },
+  { inf: 'rennen', te: 'rannte' }, { inf: 'müssen', te: 'musste' },
 );
+for (const v of VERBS) if (HEFT_VERBS.has(v.inf)) v.heft = true;
+export const isHeftVerb = (inf: string) => HEFT_VERBS.has(inf);
 
 type Table = Record<Person, string>;
 const FULL: Record<string, { pres: Table; past: Table }> = {
@@ -78,6 +91,10 @@ const FULL: Record<string, { pres: Table; past: Table }> = {
   haben: {
     pres: { ich: 'habe', du: 'hast', er: 'hat', wir: 'haben', ihr: 'habt', sie: 'haben' },
     past: { ich: 'hatte', du: 'hattest', er: 'hatte', wir: 'hatten', ihr: 'hattet', sie: 'hatten' },
+  },
+  müssen: {
+    pres: { ich: 'muss', du: 'musst', er: 'muss', wir: 'müssen', ihr: 'müsst', sie: 'müssen' },
+    past: { ich: 'musste', du: 'musstest', er: 'musste', wir: 'mussten', ihr: 'musstet', sie: 'mussten' },
   },
   wissen: {
     pres: { ich: 'weiß', du: 'weißt', er: 'weiß', wir: 'wissen', ihr: 'wisst', sie: 'wissen' },

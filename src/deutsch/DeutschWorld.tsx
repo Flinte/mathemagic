@@ -1,9 +1,10 @@
 import './deutsch.css';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowLeft, Star } from 'lucide-react';
 import { IsoScene } from '../iso/IsoScene';
 import { buildScene, type House } from '../iso/build';
 import { DEUTSCH_GAMES, DEUTSCH_IDS, type DeutschId } from './games';
+import { heftOnly, setHeftOnly } from './heft';
 
 // Der Woerterwald: zwei Inseln wie in Rechenland, je eine Lernportion aus dem
 // Deutschheft. Daneben die Liste — auf dem Handy sind die Haeuser klein.
@@ -84,6 +85,8 @@ export const DeutschWorld = ({ stickers, onPlay, onBack }: Props) => {
   const pieces = useMemo(() => Object.fromEntries(ISLANDS.map(i => [i.id, buildScene({ ground: i.ground, houses: i.houses })])), []);
   const count = (id: DeutschId) => stickers[id]?.length ?? 0;
   const total = Object.values(stickers).flat().length;
+  const [onlyHeft, setOnlyHeft] = useState(heftOnly);
+  const toggle = () => { setHeftOnly(!onlyHeft); setOnlyHeft(!onlyHeft); };
 
   return (
     <div className="town-screen dk-world">
@@ -92,6 +95,14 @@ export const DeutschWorld = ({ stickers, onPlay, onBack }: Props) => {
         <span className="town-title">🌳 Wörterwald</span>
         <span className="world-score dk-world-score"><Star size={14} fill="#f59e0b" stroke="none" /> {total}</span>
       </header>
+
+      <div className="dk-heft-switch">
+        <label>
+          <input type="checkbox" checked={onlyHeft} onChange={toggle} />
+          📒 Nur Wörter aus dem Heft
+        </label>
+        <span className="note">{onlyHeft ? 'Kurz vor der Arbeit: nur Wörter von den Heftseiten.' : 'Meist Heft-Wörter, ab und zu neue — so lernt man die Regel.'}</span>
+      </div>
 
       {ISLANDS.map(isl => (
         <section key={isl.id} className="dk-island">
@@ -123,7 +134,7 @@ export const DeutschWorld = ({ stickers, onPlay, onBack }: Props) => {
 
       <section className="dk-island dk-test-teaser">
         <GameCard id="deutsch-test" n={count('deutsch-test')} onPlay={onPlay} />
-        <p>Alle Themen gemischt — 12 Aufgaben wie in einer Arbeit.</p>
+        <p>Alle Themen gemischt — 13 Aufgaben wie in einer Arbeit.</p>
       </section>
     </div>
   );

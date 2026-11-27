@@ -56,6 +56,9 @@ React 19, TypeScript, Vite.
 
 Eine neue Mathearbeit: Eintrag oben in `src/world/exams.ts` ergänzen.
 Termin der Deutscharbeit: `date` in `src/deutsch/lernzettel.ts` setzen.
+Wörter von den Heftseiten sind markiert (`heft` bzw. die `HEFT_…`-Mengen) und kommen
+dreimal so oft dran wie Ergänzungen; im Wörterwald schaltet „Nur Wörter aus dem Heft“
+die Ergänzungen ganz ab (`src/deutsch/heft.ts`).
 Nach Änderungen an den Deutsch-Wörtern: `npm run check:deutsch` (prüft, dass jede
 Lösung in der Auswahl steht und es keine doppelten Antworten gibt).
 
