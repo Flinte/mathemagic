@@ -1,5 +1,6 @@
 import { pick, shuffle, randInt } from '../games/shared';
 import type { DeutschId } from './games';
+import { pickWord } from './lernwoerter';
 import { past, present, IRREGULAR, PRONOUN, isHeftVerb, type Person } from './verben';
 import { drawH, inSet, pickH } from './heft';
 import {
@@ -16,7 +17,7 @@ import {
 
 export type DTopic =
   | 'zeitformen' | 'unregelmaessig' | 'haben-sein' | 'beschreiben' | 'gegenteil'
-  | 'anpassen' | 'ig-lich' | 'vergleich' | 'zusammen';
+  | 'anpassen' | 'ig-lich' | 'vergleich' | 'zusammen' | 'rechtschreibung';
 
 export const DTOPIC_LABEL: Record<DTopic, string> = {
   zeitformen: 'Gegenwart und Vergangenheit',
@@ -28,6 +29,7 @@ export const DTOPIC_LABEL: Record<DTopic, string> = {
   'ig-lich': 'Adjektive mit ig und lich',
   vergleich: 'Vergleichsstufen',
   zusammen: 'Zusammengesetzte Adjektive und Wörter',
+  rechtschreibung: 'Lernwörter richtig schreiben',
 };
 
 // Eine Luecke in einem Text: base steht klein darunter (wie im Heft)
@@ -55,6 +57,10 @@ export interface DTask {
   build?: { tiles: string[]; answer: string[]; result: string };
   // Im Text die gesuchten Woerter antippen (target = gesucht)
   mark?: { title: string; tokens: { t: string; target?: boolean }[] };
+  // Ein Lernwort schreiben (Diktat oder Blitzlesen) — eigene Karte, siehe SpellCard
+  spell?: { word: string; art?: string; emoji?: string; group: string };
+  // Kommt aus der Fehler-Kiste
+  repeat?: boolean;
 }
 
 // Antwort plus Ablenker, gemischt und ohne Doppelte
@@ -685,11 +691,24 @@ const sage = (): DTask => {
   };
 };
 
+// ── Lernwoerter (Grundwortschatz) ──
+const spellWord = (): DTask => {
+  const { word, art, emoji, group } = pickWord();
+  return {
+    id: `lw-${word}`, topic: 'rechtschreibung',
+    prompt: 'Schreibe das Wort.',
+    spell: { word, art, emoji, group: group.id },
+    hint: group.rule + (art ? ' Es ist ein Nomen — darum schreibt man es groß.' : ''),
+    solution: art ? `${art} ${word}` : word,
+  };
+};
+
 // ═══════════════════ HAEUSER ═══════════════════
 
 type Gen = () => DTask;
 // Gewichtung durch Wiederholung in der Liste: Lueckensaetze oefter als Sortieren
-export const DEUTSCH_TASKS: Record<Exclude<DeutschId, 'deutsch-test'>, Gen[]> = {
+export type PlayId = Exclude<DeutschId, 'deutsch-test' | 'wiederholen'>;
+export const DEUTSCH_TASKS: Record<PlayId, Gen[]> = {
   'frueher-heute': [toPast, toPast, toPresent, whichTense, sortTenses],
   'verb-familie': [findInfinitive, makePast, makePast, sortFamily, pairFamily],
   'haben-sein': [haveBeGap, haveBeGap, haveBeGap, haveBePairs],
@@ -700,6 +719,7 @@ export const DEUTSCH_TASKS: Record<Exclude<DeutschId, 'deutsch-test'>, Gen[]> = 
   'ig-lich': [igLich, igLich, igLich, spellIg, spellIg, sortIgLich, igStory],
   vergleich: [missingForm, missingForm, contest, contest, goodBetter, sortStufen],
   baukasten: [buildAdjective, buildAdjective, smallOrCapital, compoundOpposites, compoundNoun, sage],
+  lernwoerter: [spellWord],
 };
 
 // Der Test: von jedem Thema eine kurze Aufgabe (ohne lange Geschichten)
@@ -709,8 +729,8 @@ export const TEST_PLAN: Gen[] = [
 ];
 
 // Welches Haus uebt ein Thema — fuer "Noch üben" und die Tafel
-export const PRACTICE_IN: Record<DTopic, Exclude<DeutschId, 'deutsch-test'>> = {
+export const PRACTICE_IN: Record<DTopic, PlayId> = {
   zeitformen: 'frueher-heute', unregelmaessig: 'verb-familie', 'haben-sein': 'haben-sein',
   beschreiben: 'tierraetsel', gegenteil: 'gegenteil', anpassen: 'endungen', 'ig-lich': 'ig-lich',
-  vergleich: 'vergleich', zusammen: 'baukasten',
+  vergleich: 'vergleich', zusammen: 'baukasten', rechtschreibung: 'lernwoerter',
 };

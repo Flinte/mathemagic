@@ -1,15 +1,16 @@
 import './home.css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Star, Volume2, VolumeX } from 'lucide-react';
 import { isSoundOn, setSoundOn } from '../games/shared';
 import { PandaFace } from '../ui/Panda';
 import { getName, setName } from '../ui/profile';
+import { canInstall, install, isInstalled, isIOS, onInstallChange } from '../ui/install';
 import { GAMES, isPlayable, type Category } from '../world/games';
 import { daysUntil, formatDate, nextExam } from '../world/exams';
 import { LEVEL_TEXT, levelOf, type TopicStats } from '../world/lernstand';
 import { DEUTSCH_ZETTEL } from '../deutsch/lernzettel';
 import type { DeutschId } from '../deutsch/games';
-import type { DeutschSave } from '../deutsch/store';
+import { dueItems, type DeutschSave } from '../deutsch/store';
 
 // Der Schulhof der Panda-Klasse 3b — die Startseite ueber allen Faechern.
 // Oben begruesst der Panda, in der Mitte steht die Tafel mit dem, was als
@@ -57,6 +58,10 @@ export const Home = ({ mathStickers, mathStats, deutsch, onMathe, onMatheGame, o
   const [name, setNameState] = useState(getName);
   const [asking, setAsking] = useState(() => !getName());
   const [sound, setSound] = useState(isSoundOn);
+  const [installable, setInstallable] = useState(canInstall);
+  useEffect(() => onInstallChange(() => setInstallable(canInstall())), []);
+  const [iosHint, setIosHint] = useState(false);
+  const showInstall = !isInstalled() && (installable || isIOS());
   const saveName = (n: string) => { setName(n); setNameState(n.trim()); setAsking(false); };
 
   const mathCount = Object.values(mathStickers).flat().length;
@@ -76,6 +81,7 @@ export const Home = ({ mathStickers, mathStats, deutsch, onMathe, onMatheGame, o
   // Mathe-Zeilen: nur, wenn eine Arbeit ansteht
   const mLevels = exam?.topics.map(t => (t.topics?.length ? Math.min(...t.topics.map(x => levelOf(mathStats[x]))) : null)) ?? [];
 
+  const boxDue = dueItems(deutsch.box).length;
   const dDays = DEUTSCH_ZETTEL.date ? daysUntil({ date: DEUTSCH_ZETTEL.date, topics: [] }) : null;
 
   return (
@@ -140,6 +146,13 @@ export const Home = ({ mathStickers, mathStats, deutsch, onMathe, onMatheGame, o
                       </button>
                     </li>
                   ))}
+                  {boxDue > 0 && (
+                    <li>
+                      <button className="tafel-line today" onClick={() => onDeutschGame('wiederholen')}>
+                        <span>🔁 {boxDue} {boxDue === 1 ? 'Aufgabe' : 'Aufgaben'} aus der Fehler-Kiste</span>
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </div>
 
@@ -178,6 +191,14 @@ export const Home = ({ mathStickers, mathStats, deutsch, onMathe, onMatheGame, o
       </div>
 
       <footer className="home-foot">
+        {showInstall && (
+          <div className="home-install">
+            <button className="tk-next home-install-btn" onClick={() => (installable ? void install() : setIosHint(h => !h))}>
+              📲 Als App auf den Startbildschirm
+            </button>
+            {iosHint && <p className="home-install-ios">Tippe in Safari oben auf <b>Teilen</b> <span aria-hidden="true">⬆️</span> und dann auf <b>„Zum Home-Bildschirm“</b>. Danach gibt es den Panda als App — auch ohne Internet.</p>}
+          </div>
+        )}
         {!asking && <button className="home-link" onClick={() => setAsking(true)}>{name ? `Nicht ${name}? Namen ändern` : 'Namen eintragen'}</button>}
         <span>Alles bleibt auf diesem Gerät — kein Konto, keine Daten im Internet.</span>
       </footer>

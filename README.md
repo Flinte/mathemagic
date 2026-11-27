@@ -62,6 +62,18 @@ die Ergänzungen ganz ab (`src/deutsch/heft.ts`).
 Nach Änderungen an den Deutsch-Wörtern: `npm run check:deutsch` (prüft, dass jede
 Lösung in der Auswahl steht und es keine doppelten Antworten gibt).
 
+**Diktat-Turm** (`src/deutsch/lernwoerter.ts`): eigener Grundwortschatz in Gruppen nach
+Rechtschreib-Besonderheiten (ie, ck, tz, ß …). Der Panda diktiert über die Sprachausgabe des
+Geräts (`speech.ts`), ohne deutsche Stimme blitzt das Wort stattdessen kurz auf. Geschrieben
+wird auf einer eigenen Buchstaben-Tastatur.
+
+**Fehler-Kiste** (`store.ts`): Was beim ersten Versuch nicht klappt, kommt nach zwei anderen
+Aufgaben und am nächsten Tag noch einmal; nach zwei richtigen Wiederholungen ist es raus.
+
+**Als App installierbar** (Tablet/Handy): `public/manifest.webmanifest`, Symbole in
+`public/icons/`, Offline-Betrieb über `public/sw.js` (nur im Build aktiv). Bei einer
+Umbenennung des Repos passt sich das an, weil alle Pfade relativ sind.
+
 Spielstände liegen getrennt im `localStorage`: `mathemagic-save` (Mathe),
 `panda-deutsch` (Deutsch), `panda-name` (Vorname).
 

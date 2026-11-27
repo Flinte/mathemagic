@@ -6,7 +6,8 @@ export type DeutschId =
   | 'frueher-heute' | 'verb-familie' | 'haben-sein' | 'geschichten'
   // Adjektiv-Garten — Lernportion 4: Adjektive
   | 'tierraetsel' | 'gegenteil' | 'endungen' | 'ig-lich' | 'vergleich' | 'baukasten'
-  | 'deutsch-test';
+  | 'lernwoerter'    // Rechtschreibung: Grundwortschatz mit Diktat
+  | 'deutsch-test' | 'wiederholen';
 
 export interface DeutschGameInfo { label: string; icon: string; color: string; heft: string; }
 
@@ -21,7 +22,9 @@ export const DEUTSCH_GAMES: Record<DeutschId, DeutschGameInfo> = {
   'ig-lich':       { label: 'ig-lich-Werkstatt', icon: '🔧', color: '#fb8c00', heft: 'S. 34, 35' },
   vergleich:       { label: 'Siegertreppchen',   icon: '🏆', color: '#f9a825', heft: 'S. 36, 37' },
   baukasten:       { label: 'Wort-Baukasten',    icon: '🧱', color: '#e53935', heft: 'S. 39, 40' },
+  lernwoerter:     { label: 'Diktat-Turm',       icon: '✏️', color: '#0277bd', heft: 'Lernwörter' },
   'deutsch-test':  { label: 'Deutsch-Test',      icon: '📝', color: '#c62828', heft: 'S. 26–40' },
+  wiederholen:     { label: 'Fehler-Kiste',      icon: '🔁', color: '#6d4c41', heft: 'Wiederholen' },
 };
 
 export const DEUTSCH_IDS = Object.keys(DEUTSCH_GAMES) as DeutschId[];

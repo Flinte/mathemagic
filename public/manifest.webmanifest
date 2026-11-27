@@ -1,0 +1,17 @@
+{
+  "name": "Panda-Klasse 3b",
+  "short_name": "Panda 3b",
+  "description": "Mathe und Deutsch üben mit dem Klassen-Panda",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#c8ecfb",
+  "theme_color": "#2e7d32",
+  "icons": [
+    { "src": "icons/panda-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/panda-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/panda-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,21 +1,30 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { StarProgress } from '../games/GameChrome';
-import { drawFresh, pick, playSound, STICKERS } from '../games/shared';
+import { drawFresh, pick, playSound, shuffle, STICKERS } from '../games/shared';
 import { PandaStamp } from '../ui/Panda';
-import { DeutschCard } from './DeutschCard';
+import { DeutschCard, type OnDone } from './DeutschCard';
+import { SpellCard } from './SpellCard';
 import { DEUTSCH_GAMES, type DeutschId } from './games';
-import { DEUTSCH_TASKS, DTOPIC_LABEL, PRACTICE_IN, TEST_PLAN, type DTask, type DTopic } from './tasks';
-
-type PlayId = Exclude<DeutschId, 'deutsch-test'>;
+import { DEUTSCH_TASKS, DTOPIC_LABEL, PRACTICE_IN, TEST_PLAN, type DTask, type DTopic, type PlayId } from './tasks';
+import { dueItems, refresh, type BoxItem } from './store';
 
 interface Props {
   game: DeutschId;
+  box: Record<string, BoxItem>;
   onBack: () => void;
   onSticker: (sticker: string) => void;
-  onResult: (topic: DTopic, firstTry: boolean) => void;
+  onResult: (task: DTask, firstTry: boolean) => void;
   onPlay: (game: DeutschId) => void;
 }
+
+// Lernwoerter haben ihre eigene Karte mit Buchstaben-Tastatur
+const Card = ({ task, onDone }: { task: DTask; onDone: OnDone }) => (
+  <>
+    {task.repeat && <div className="dk-repeat-badge">🔁 Wiederholung</div>}
+    {task.spell ? <SpellCard task={task} onDone={onDone} /> : <DeutschCard task={task} onDone={onDone} />}
+  </>
+);
 
 const Header = ({ game, onBack }: { game: DeutschId; onBack: () => void }) => {
   const g = DEUTSCH_GAMES[game];
@@ -24,7 +33,7 @@ const Header = ({ game, onBack }: { game: DeutschId; onBack: () => void }) => {
       <button className="back-button-small" onClick={onBack} aria-label="Zurück"><ArrowLeft size={20} /></button>
       <span className="game-header-icon">{g.icon}</span>
       <span className="game-header-title">{g.label}</span>
-      <span className="dk-heft-ref">Heft {g.heft}</span>
+      <span className="dk-heft-ref">{g.heft.startsWith('S.') ? `Heft ${g.heft}` : g.heft}</span>
     </div>
   );
 };
@@ -44,23 +53,31 @@ const Win = ({ game, sticker, text, title = 'Super gemacht! 🎉', sub, onNext }
   );
 };
 
-// Geschichten sind lang — da reichen drei fuer einen Sticker.
-const ROUND: Partial<Record<PlayId, number>> = { geschichten: 3 };
+// Geschichten sind lang — da reichen drei fuer einen Sticker. Lernwoerter kurz.
+const ROUND: Partial<Record<PlayId, number>> = { geschichten: 3, lernwoerter: 8 };
 
-const Practice = ({ game, onBack, onSticker, onResult }: Props & { game: PlayId }) => {
+const Practice = ({ game, box, onBack, onSticker, onResult }: Props & { game: PlayId }) => {
   const total = ROUND[game] ?? 6;
-  const roll = () => drawFresh(`de-${game}`, 6, () => pick(DEUTSCH_TASKS[game])(), t => t.id);
-  const [task, setTask] = useState<DTask>(roll);
+  // Die letzten zwei Aufgaben — eine Wiederholung kommt fruehestens danach
+  const recent = useRef<string[]>([]);
+  const roll = (exclude: string[]): DTask => {
+    const due = dueItems(box, game).filter(b => !exclude.includes(b.task.id));
+    return due.length && Math.random() < 0.5
+      ? refresh(pick(due).task)
+      : drawFresh(`de-${game}`, 6, () => pick(DEUTSCH_TASKS[game])(), x => x.id);
+  };
+  const [task, setTask] = useState<DTask>(() => roll([]));
   const [count, setCount] = useState(0);
   const [solved, setSolved] = useState(0);
   const [won, setWon] = useState<string | null>(null);
 
   const done = (ok: boolean, firstTry: boolean) => {
-    onResult(task.topic, firstTry);
+    onResult(task, firstTry);
     const s = solved + (ok ? 1 : 0);
     setSolved(s);
     if (s >= total) { setWon(pick(STICKERS)); return; }
-    setTask(roll());
+    recent.current = [task.id, ...recent.current].slice(0, 2);
+    setTask(roll(recent.current));
     setCount(c => c + 1);
   };
 
@@ -71,7 +88,41 @@ const Practice = ({ game, onBack, onSticker, onResult }: Props & { game: PlayId 
       <Header game={game} onBack={onBack} />
       <div className="game-container tk-container">
         <StarProgress solved={solved} total={total} />
-        <DeutschCard key={count} task={task} onDone={done} />
+        <Card key={count} task={task} onDone={done} />
+      </div>
+    </div>
+  );
+};
+
+// Fehler-Kiste: nur Faelliges aus allen Haeusern. Was wieder nicht klappt,
+// kommt am Ende der Runde noch einmal.
+const Repeat = ({ box, onBack, onSticker, onResult }: Props) => {
+  const [queue, setQueue] = useState<DTask[]>(() => shuffle(dueItems(box)).slice(0, 8).map(b => refresh(b.task)));
+  const [at, setAt] = useState(0);
+  const [won, setWon] = useState<string | null>(null);
+  const [again] = useState(() => new Set<string>());
+
+  const done = (_ok: boolean, firstTry: boolean) => {
+    const t = queue[at];
+    onResult(t, firstTry);
+    let q = queue;
+    if (!firstTry && !again.has(t.id)) { again.add(t.id); q = [...queue, refresh(t)]; setQueue(q); }
+    if (at + 1 >= q.length) { setWon(pick(STICKERS)); return; }
+    setAt(at + 1);
+  };
+
+  if (won) return <Win game="wiederholen" sticker={won} title="Kiste geleert! 🎉" text="Super!" onNext={() => { onSticker(won); onBack(); }} />;
+
+  return (
+    <div className="game-page dk-page" style={{ background: 'linear-gradient(160deg, #6d4c4128 0%, #fbf7ef 100%)' }}>
+      <Header game="wiederholen" onBack={onBack} />
+      <div className="game-container tk-container">
+        {queue.length === 0
+          ? <div className="dk-card"><p className="tk-prompt">Die Kiste ist leer — gerade gibt es nichts zu wiederholen. 🎉</p><button className="tk-next" onClick={onBack}>Zurück</button></div>
+          : <>
+              <div className="dk-test-count">Aufgabe {at + 1} von {queue.length}</div>
+              <Card key={at} task={queue[at]} onDone={done} />
+            </>}
       </div>
     </div>
   );
@@ -89,7 +140,7 @@ const Test = ({ onBack, onSticker, onResult, onPlay }: Props) => {
   const [won, setWon] = useState(false);
 
   const done = (_ok: boolean, firstTry: boolean) => {
-    onResult(tasks[at].topic, firstTry);
+    onResult(tasks[at], firstTry);
     const r = [...results, firstTry];
     setResults(r);
     setAt(at + 1);
@@ -112,7 +163,7 @@ const Test = ({ onBack, onSticker, onResult, onPlay }: Props) => {
         {!finished ? (
           <>
             <div className="dk-test-count">Aufgabe {at + 1} von {tasks.length}</div>
-            <DeutschCard key={at} task={tasks[at]} onDone={done} />
+            <Card key={at} task={tasks[at]} onDone={done} />
           </>
         ) : (
           <div className="dk-card dk-test-result">
@@ -137,4 +188,6 @@ const Test = ({ onBack, onSticker, onResult, onPlay }: Props) => {
 };
 
 export const DeutschGame = (props: Props) =>
-  props.game === 'deutsch-test' ? <Test {...props} /> : <Practice {...props} game={props.game} />;
+  props.game === 'deutsch-test' ? <Test {...props} />
+  : props.game === 'wiederholen' ? <Repeat {...props} />
+  : <Practice {...props} game={props.game} />;

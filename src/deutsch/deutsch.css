@@ -170,3 +170,48 @@
 }
 .dk-heft-switch input { width: 1.2rem; height: 1.2rem; accent-color: #2e7d32; }
 .dk-heft-switch span.note { color: #2e7d32; font-size: 0.85rem; font-weight: 600; }
+
+/* ── Fehler-Kiste ── */
+.dk-repeat-badge { align-self: center; margin-bottom: 0.4rem; background: #6d4c41; color: #fff; border-radius: 999px; padding: 3px 12px; font-weight: 700; font-size: 0.9rem; }
+.dk-box-teaser { padding: 0.8rem clamp(0.5rem, 2vw, 1.5rem) 0; max-width: 560px; }
+.dk-box-card { background: #fff8e1; }
+.dk-box-card .game-card-label { display: flex; flex-direction: column; }
+.dk-box-card small { font-weight: 600; color: #6d4c41; font-size: 0.85rem; }
+.dk-box-count { background: #e53935; color: #fff; font-weight: 800; border-radius: 999px; min-width: 1.8em; text-align: center; padding: 2px 8px; animation: examPulse 2.4s ease-in-out infinite; }
+.dk-box-later { max-width: 1200px; margin: 0.5rem auto 0; padding: 0 clamp(0.5rem, 2vw, 1.5rem); color: #4e342e; font-weight: 600; }
+
+/* ── Diktat-Turm ── */
+.dk-spell-teaser p { text-align: left; }
+.dk-mode { display: inline-flex; border: 2px solid #cbd5e1; border-radius: 999px; overflow: hidden; background: #fff; }
+.dk-mode button { all: unset; cursor: pointer; padding: 0.3rem 0.9rem; font-weight: 700; color: #475569; }
+.dk-mode button.on { background: #0277bd; color: #fff; }
+.dk-spell-stage { min-height: 4.6rem; display: flex; align-items: center; justify-content: center; gap: 0.8rem; flex-wrap: wrap; }
+.dk-flash { font-size: clamp(1.8rem, 8vw, 2.8rem); font-weight: 700; color: #1f2937; background: #fef3c7; border-radius: 12px; padding: 0.1rem 1rem; animation: winPop 0.3s ease-out; }
+.dk-again { border: 3px solid #0277bd; background: #e1f5fe; color: #01579b; border-radius: 999px; padding: 0.5rem 1.1rem; font: inherit; font-weight: 800; font-size: 1.1rem; cursor: pointer; }
+.dk-typed { display: flex; align-items: baseline; justify-content: center; gap: 0.6rem; min-height: 3.2rem; }
+.dk-typed-art { font-size: clamp(1.2rem, 5vw, 1.6rem); color: #64748b; font-weight: 600; }
+.dk-typed-word { display: inline-flex; align-items: flex-end; gap: 1px; border-bottom: 3px solid #64748b; min-width: 5em; padding: 0 0.3em; }
+.dk-typed.right .dk-typed-word { border-bottom-color: #22c55e; }
+.dk-typed.reveal .dk-letter { color: var(--teacher); }
+.dk-letter { font-family: 'Patrick Hand', 'Comic Sans MS', cursive; color: var(--ink); font-size: clamp(2rem, 9vw, 2.8rem); line-height: 1.1; }
+.dk-letter.off { color: #b91c1c; text-decoration: underline wavy var(--teacher); text-underline-offset: 6px; }
+.dk-caret { width: 3px; height: 2.2rem; background: #1e88e5; margin-left: 2px; animation: caretBlink 1s steps(1) infinite; }
+@keyframes caretBlink { 50% { opacity: 0; } }
+.dk-wrong-try { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; justify-content: center; color: #64748b; font-weight: 600; }
+.dk-wrong-try .dk-typed-word { border-bottom: none; }
+.dk-wrong-try .dk-letter { font-size: 1.6rem; }
+
+/* Buchstaben-Tastatur (QWERTZ) */
+.dk-pad { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 640px; }
+.dk-pad-row { display: flex; gap: 5px; justify-content: center; width: 100%; }
+.dk-key {
+  flex: 1 1 0; max-width: 52px; min-width: 0; height: clamp(42px, 11vw, 54px);
+  border: 2px solid #cbd5e1; border-bottom-width: 4px; border-radius: 10px; background: #fff;
+  font: inherit; font-size: clamp(1.1rem, 5vw, 1.45rem); font-weight: 700; color: #1f2937; cursor: pointer; padding: 0;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.dk-key:active { transform: translateY(2px); border-bottom-width: 2px; background: #eff6ff; }
+.dk-key.wide { flex-grow: 1.5; max-width: 72px; background: #f1f5f9; }
+.dk-key.on { background: #0277bd; color: #fff; border-color: #01579b; }
+.dk-check { margin-top: 0.4rem; font-size: 1.2rem; padding: 0.65rem 2rem; }
+.dk-check:disabled { opacity: 0.45; cursor: default; }

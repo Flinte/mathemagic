@@ -132,3 +132,8 @@
   .home-main .home-subjects { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; }
   .home-screen > * { max-width: 1180px; }
 }
+
+/* Als App installieren */
+.home-install { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; }
+.home-install-btn { background: #2e7d32; box-shadow: 0 3px 0 #1b5e20; }
+.home-install-ios { margin: 0; max-width: 420px; background: #fff; border-radius: 12px; padding: 0.5rem 0.8rem; color: #1f2937; font-size: 0.95rem; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }

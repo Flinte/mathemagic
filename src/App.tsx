@@ -1402,11 +1402,12 @@ export default function App() {
       onDeutschGame={game => go({ screen: 'dgame', game })}
     />
   );
-  if (route.screen === 'deutsch') return <DeutschWorld stickers={deutsch.save.stickers} onPlay={game => go({ screen: 'dgame', game })} onBack={back} />;
+  if (route.screen === 'deutsch') return <DeutschWorld stickers={deutsch.save.stickers} box={deutsch.save.box}onPlay={game => go({ screen: 'dgame', game })} onBack={back} />;
   if (route.screen === 'dgame') return (
     <DeutschGame
       key={route.game}
       game={route.game}
+      box={deutsch.save.box}
       onBack={back}
       onSticker={s => deutsch.addSticker(route.game, s)}
       onResult={deutsch.addResult}

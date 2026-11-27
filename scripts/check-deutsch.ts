@@ -3,6 +3,7 @@
 // Aufruf: npm run check:deutsch
 import { DEUTSCH_TASKS, TEST_PLAN } from '../src/deutsch/tasks';
 import { setHeftOnly } from '../src/deutsch/heft';
+import { ALL_WORDS } from '../src/deutsch/lernwoerter';
 
 let problems = 0;
 const bad = (g: string, m: string, t: unknown) => { problems++; if (problems < 40) console.log('PROBLEM', g, m, JSON.stringify(t).slice(0, 300)); };
@@ -33,6 +34,18 @@ const run = (label: string) => {
   for (const g of TEST_PLAN) g();
   console.log(label, 'ok');
 };
+
+// Lernwoerter: kein Wort doppelt, Nomen gross mit Begleiter, sonst klein,
+// nur Buchstaben, die es auf der Buchstaben-Tastatur gibt
+const seen = new Set<string>();
+for (const w of ALL_WORDS) {
+  if (seen.has(w.w)) bad('lernwoerter', 'doppelt', w.w);
+  seen.add(w.w);
+  if (!/^[a-zäöüßA-ZÄÖÜ]+$/.test(w.w)) bad('lernwoerter', 'zeichen', w.w);
+  const big = w.w[0] !== w.w[0].toLowerCase();
+  if (!!w.art !== big) bad('lernwoerter', 'gross/klein passt nicht zum Begleiter', w.w);
+}
+console.log('lernwoerter', ALL_WORDS.length);
 
 run('gemischt');
 setHeftOnly(true);
