@@ -1,0 +1,134 @@
+/* ======================================================
+   SCHULHOF — Startseite der Panda-Klasse 3b
+   ====================================================== */
+.home-screen {
+  min-height: 100svh; box-sizing: border-box;
+  padding: 0.6rem clamp(0.75rem, 3vw, 2rem) 1.5rem;
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 100%, #9ccc65 0%, #9ccc65 45%, transparent 46%),
+    linear-gradient(180deg, #8fd3f4 0%, #c8ecfb 60%, #e6f6d5 100%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.9rem;
+}
+.home-screen > * { width: 100%; max-width: 980px; box-sizing: border-box; }
+
+.home-header { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.home-title {
+  margin: 0; display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: clamp(1.3rem, 5.5vw, 2.2rem); color: #fff;
+  background: rgba(255,255,255,0.25); border: 3px solid #fff; border-radius: 999px;
+  padding: 4px 20px 4px 8px; text-shadow: 0 2px 3px rgba(0,0,0,0.18);
+  backdrop-filter: blur(4px);
+}
+.home-title .panda-face { background: #fff; border-radius: 50%; }
+
+/* Panda mit Sprechblase */
+.home-panda { display: flex; align-items: flex-end; gap: 0.7rem; }
+.home-panda-face { flex-shrink: 0; animation: pandaNod 4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes pandaNod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) { .home-panda-face { animation: none; } }
+.home-bubble {
+  position: relative; flex: 1; background: #fff; border: 3px solid #1f2937; border-radius: 22px;
+  padding: 0.7rem 1rem; font-size: clamp(1rem, 4vw, 1.25rem); color: #1f2937;
+  box-shadow: 0 4px 0 rgba(31,41,55,0.15);
+}
+.home-bubble::before {
+  content: ''; position: absolute; left: -14px; bottom: 18px;
+  border: 10px solid transparent; border-right-color: #1f2937; border-left: none;
+}
+.home-bubble p { margin: 0; }
+.home-name-form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.home-name-input {
+  flex: 1; min-width: 9rem; font: inherit; font-size: 1.2rem; padding: 0.45rem 0.8rem;
+  border: 3px solid #94a3b8; border-radius: 12px; font-family: 'Patrick Hand', cursive; color: var(--ink);
+}
+.home-name-input:focus { outline: none; border-color: #1e88e5; }
+
+/* ── Die Tafel ──
+   Dunkelgruen mit Holzrahmen; Schrift wie Kreide (Patrick Hand, leicht
+   verwischt). Jede Zeile ist antippbar und fuehrt zur passenden Uebung. */
+.tafel { display: flex; flex-direction: column; align-items: stretch; }
+.tafel-board {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(255,255,255,0.06), transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(255,255,255,0.05), transparent 45%),
+    #2f5d45;
+  border: clamp(8px, 2vw, 14px) solid #8d5a2b;
+  border-radius: 10px;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.35), 0 8px 18px rgba(0,0,0,0.25);
+  padding: clamp(0.7rem, 3vw, 1.4rem) clamp(0.8rem, 3vw, 1.6rem);
+  color: #f8fafc;
+  font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+  text-shadow: 0 0 1px rgba(255,255,255,0.6);
+}
+.tafel-heading { margin: 0 0 0.4rem; font-weight: 400; font-size: clamp(1.4rem, 5.5vw, 2rem); text-align: center; letter-spacing: 0.5px; }
+.tafel-heading::after { content: ''; display: block; width: 60%; height: 2px; margin: 0.1rem auto 0; background: rgba(255,255,255,0.55); border-radius: 2px; transform: rotate(-0.6deg); }
+.tafel-cols { display: grid; gap: 0.6rem 2rem; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .tafel-cols { grid-template-columns: 1.2fr 1fr; } }
+.tafel-col h3 {
+  margin: 0.4rem 0 0; font-weight: 400; font-size: clamp(1.25rem, 4.6vw, 1.6rem);
+  color: #fde68a; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem;
+}
+.tafel-date { font-size: 0.75em; color: #fecaca; }
+.tafel-sub { margin: 0 0 0.2rem; color: #d1fae5; font-size: 1rem; }
+.tafel-col ul { list-style: none; margin: 0; padding: 0; }
+.tafel-line {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem;
+  padding: 0.18rem 0.4rem; border-radius: 8px;
+  font-size: clamp(1.05rem, 4.2vw, 1.3rem); line-height: 1.25;
+}
+.tafel-line::before { content: '–'; opacity: 0.7; }
+.tafel-line:hover, .tafel-line:focus-visible { background: rgba(255,255,255,0.1); }
+.tafel-line.today { background: rgba(253,230,138,0.14); }
+.tafel-today { color: #fde68a; font-size: 0.9em; }
+.chalk-boxes { display: inline-flex; gap: 3px; }
+.chalk-boxes span { width: 10px; height: 10px; border: 1.5px solid rgba(255,255,255,0.75); border-radius: 2px; }
+.chalk-boxes span.filled { background: rgba(255,255,255,0.85); }
+.tafel-legend { margin: 0.6rem 0 0; font-size: 0.9rem; color: #cbd5e1; display: flex; align-items: center; gap: 0.4rem; justify-content: flex-end; }
+
+/* Kreideleiste mit Kreide und Schwamm */
+.tafel-ledge {
+  height: 12px; margin: 0 6px; background: #6d4422; border-radius: 0 0 6px 6px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2); position: relative;
+}
+.tafel-chalk { position: absolute; left: 18%; top: -5px; width: 30px; height: 7px; background: #f8fafc; border-radius: 3px; transform: rotate(-4deg); }
+.tafel-sponge { position: absolute; right: 14%; top: -11px; width: 46px; height: 14px; background: #fbbf24; border-radius: 4px; box-shadow: inset 0 -5px 0 #92400e; }
+
+/* ── Faecher ── */
+.home-subjects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.6rem, 2.5vw, 1.2rem); }
+.subject-card {
+  all: unset; box-sizing: border-box; cursor: pointer; position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 0.15rem; text-align: center;
+  padding: clamp(0.8rem, 3vw, 1.4rem) 0.6rem; border-radius: 24px;
+  background: #fff; border: 4px solid; box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.subject-card:hover, .subject-card:focus-visible { transform: translateY(-4px); box-shadow: 0 10px 0 rgba(0,0,0,0.12); }
+.subject-card:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+.subject-card.mathe { border-color: #1e88e5; background: linear-gradient(180deg, #e3f2fd, #fff 70%); }
+.subject-card.deutsch { border-color: #43a047; background: linear-gradient(180deg, #e8f5e9, #fff 70%); }
+.subject-icon { font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1.1; }
+.subject-name { font-size: clamp(1.4rem, 6vw, 2rem); font-weight: 700; color: #1f2937; }
+.subject-world { font-weight: 600; color: #475569; font-size: clamp(0.85rem, 3.4vw, 1rem); }
+.subject-stars { margin-top: 0.3rem; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 2px 10px; }
+.subject-new {
+  position: absolute; top: -12px; right: -6px; transform: rotate(8deg);
+  background: #e53935; color: #fff; font-weight: 800; border-radius: 999px; padding: 3px 10px;
+  box-shadow: 0 3px 6px rgba(229,57,53,0.4); animation: examPulse 2.4s ease-in-out infinite;
+}
+
+.home-foot { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; color: #3f6212; font-size: 0.85rem; text-align: center; }
+.home-link { all: unset; cursor: pointer; text-decoration: underline; font-weight: 600; color: #1e5a7a; }
+
+/* Rechenland: Weg zurueck zum Schulhof */
+.world-home { color: #1e5a7a; border-color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.7); }
+
+/* Anordnung: Handy untereinander (Faecher oben), breit nebeneinander */
+.home-main { display: flex; flex-direction: column; gap: 0.9rem; }
+@media (min-width: 820px) {
+  .home-main { display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: start; gap: 1.2rem; }
+  .home-main .tafel { grid-column: 1; grid-row: 1; }
+  .home-main .home-subjects { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; }
+  .home-screen > * { max-width: 1180px; }
+}

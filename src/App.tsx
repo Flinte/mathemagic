@@ -13,6 +13,10 @@ import { SchoolView } from './world/SchoolView';
 import { addResult, type TopicStats } from './world/lernstand';
 import { PandaStamp } from './ui/Panda';
 import type { Topic } from './games/zr1000/tasks';
+import { Home } from './home/Home';
+import { DeutschWorld } from './deutsch/DeutschWorld';
+import { DeutschGame } from './deutsch/DeutschGame';
+import { useDeutschSave } from './deutsch/store';
 
 
 // --- Fokus ---
@@ -1356,6 +1360,7 @@ export default function App() {
     catch { return defaults; }
   });
   const { route, go, back } = useRoute();
+  const deutsch = useDeutschSave();
   const [pendingWin, setPendingWin] = useState<{ sticker: string; category: Category } | null>(null);
 
   const category = route.screen === 'game' ? route.game : null;
@@ -1383,6 +1388,31 @@ export default function App() {
   const onResult = (topic: Topic, ok: boolean) => setState(p => ({ ...p, topicStats: addResult(p.topicStats, topic, ok) }));
   const onMarkCell = (key: string) => setState(p => ({ ...p, multiplicationGrid: { ...p.multiplicationGrid, [key]: true } }));
   const reset = () => { if (window.confirm('Spielstand wirklich zurücksetzen?')) { setState({ stickers: DEFAULT_STICKERS, performance: {}, multiplicationGrid: {}, topicStats: {} }); localStorage.removeItem('mathemagic-save'); } };
+
+  // ── Schulhof und Deutsch ──
+  // Rechenland darunter bleibt, wie es war; es hat nur einen eigenen Eingang.
+  if (route.screen === 'home') return (
+    <Home
+      mathStickers={state.stickers}
+      mathStats={state.topicStats}
+      deutsch={deutsch.save}
+      onMathe={() => go({ screen: 'world' })}
+      onMatheGame={play}
+      onDeutsch={() => go({ screen: 'deutsch' })}
+      onDeutschGame={game => go({ screen: 'dgame', game })}
+    />
+  );
+  if (route.screen === 'deutsch') return <DeutschWorld stickers={deutsch.save.stickers} onPlay={game => go({ screen: 'dgame', game })} onBack={back} />;
+  if (route.screen === 'dgame') return (
+    <DeutschGame
+      key={route.game}
+      game={route.game}
+      onBack={back}
+      onSticker={s => deutsch.addSticker(route.game, s)}
+      onResult={deutsch.addResult}
+      onPlay={game => go({ screen: 'dgame', game })}
+    />
+  );
 
   // ── Win screen ──
   if (pendingWin) {
@@ -1430,6 +1460,7 @@ export default function App() {
       onOpenTown={town => go({ screen: 'town', town })}
       onOpenSchool={() => go({ screen: 'school' })}
       onReset={reset}
+      onHome={back}
     />
   );
 }

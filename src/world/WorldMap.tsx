@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Star, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Star, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { isSoundOn, setSoundOn } from '../games/shared';
 import { IsoScene, type At } from '../iso/IsoScene';
 import { TOWNS, type TownId } from './towns';
@@ -12,6 +12,7 @@ interface Props {
   onOpenTown: (id: TownId) => void;
   onOpenSchool: () => void;
   onReset: () => void;
+  onHome: () => void;
 }
 
 // Auf dem Ortsschild steht nur der Name, das Zeichen weht auf der Fahne.
@@ -20,7 +21,7 @@ const ICONS = { schule: '🏫', ...Object.fromEntries(TOWNS.map(t => [t.id, t.ic
 
 // Die Landkarte fuellt den ganzen Bildschirm unter dem Kopf. Welche Anordnung
 // der Staedte passt, entscheidet das Seitenverhaeltnis dieser Flaeche.
-export const WorldMap = ({ stickers, onOpenTown, onOpenSchool, onReset }: Props) => {
+export const WorldMap = ({ stickers, onOpenTown, onOpenSchool, onReset, onHome }: Props) => {
   const total = Object.values(stickers).flat().length;
   const exam = nextExam();
   const days = exam ? daysUntil(exam) : 0;
@@ -68,6 +69,7 @@ export const WorldMap = ({ stickers, onOpenTown, onOpenSchool, onReset }: Props)
   return (
     <div className="world-screen">
       <header className="world-header">
+        <button className="back-button-small world-home" onClick={onHome} aria-label="Zum Schulhof"><ArrowLeft size={20} /></button>
         <div>
           <h1 className="village-title world-title">Panda-Rechenland</h1>
           <div className="world-subtitle">🐼 für die Panda-Klasse 3b</div>

@@ -6,6 +6,7 @@ import { NumInput, type NumInputHandle } from '../../ui/NumInput';
 import { keypad } from '../../ui/keypadStore';
 import { PandaStamp, PandaTip, TeacherCheck, TeacherCross } from '../../ui/Panda';
 import { PlaceTable } from './visuals';
+import { getName } from '../../ui/profile';
 import { EXAM_PLAN, GAME_TASKS, isRight, isShortEuro, type Task, type TaskGameId, type Topic } from './tasks';
 
 // Meldet nach jeder Aufgabe, ob sie beim ersten Versuch geklappt hat — daraus
@@ -362,7 +363,7 @@ export const Probearbeit = ({ onWin, onBack, onResult }: { onWin: (s: string) =>
       <GameHeader category="probearbeit" onBack={onBack} />
       <div className="exam-sheet">
         <div className="exam-sheet-head">
-          <span>Name: <span className="handwriting">Julia</span></span>
+          <span>Name: <span className="handwriting">{getName() || ' '.repeat(12)}</span></span>
           <span>Datum: <span className="handwriting">{today()}</span></span>
           <span className="exam-code">PA</span>
         </div>

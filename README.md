@@ -1,4 +1,15 @@
-# Panda-Rechenland 🐼
+# Panda-Klasse 3b 🐼
+
+Eine Lern-App für die Grundschule mit zwei Fächern. Sie beginnt auf dem **Schulhof**:
+Der Klassen-Panda begrüßt das Kind mit Namen, an der Tafel steht, was als Nächstes
+drankommt (mit Lernstand je Thema), und darunter geht es in die Fächer:
+
+- **Mathe — Panda-Rechenland** (`#/mathe`), siehe unten
+- **Deutsch — Wörterwald** (`#/deutsch`): Verben-Dorf (Zeitformen, Heft S. 26–30) und
+  Adjektiv-Garten (Adjektive, Heft S. 31–40) mit zehn Häusern und einem Deutsch-Test.
+  Alles wird angetippt, die Handy-Tastatur bleibt zu.
+
+## Panda-Rechenland
 
 Ein Rechenspiel für die Grundschule. Auf der Landkarte liegen erhöht kleine
 Siedlungen, durch Wege verbunden — Plus-Minus-Hof, Mal-Dorf, Teil-Dorf,
@@ -37,7 +48,19 @@ React 19, TypeScript, Vite.
 - `src/iso/` — zeichnet isometrische Szenen aus Kacheln
 - `src/index.css` — Styling
 
-Eine neue Klassenarbeit: Eintrag oben in `src/world/exams.ts` ergänzen.
+- `src/home/` — Schulhof (Startseite mit Tafel und Fächern)
+- `src/deutsch/` — Wörterwald: `verben.ts` und `adjektive.ts` (Wortlisten,
+  Konjugation), `tasks.ts` (alle Aufgaben), `lernzettel.ts` (Themen und Termin der
+  Deutscharbeit), `DeutschCard.tsx` (Antippen: Lücke, Auswahl, Geschichte, Paare,
+  Sortieren, Wörter bauen)
+
+Eine neue Mathearbeit: Eintrag oben in `src/world/exams.ts` ergänzen.
+Termin der Deutscharbeit: `date` in `src/deutsch/lernzettel.ts` setzen.
+Nach Änderungen an den Deutsch-Wörtern: `npm run check:deutsch` (prüft, dass jede
+Lösung in der Auswahl steht und es keine doppelten Antworten gibt).
+
+Spielstände liegen getrennt im `localStorage`: `mathemagic-save` (Mathe),
+`panda-deutsch` (Deutsch), `panda-name` (Vorname).
 
 ## Grafik
 
