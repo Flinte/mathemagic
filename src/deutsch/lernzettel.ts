@@ -13,7 +13,7 @@ export interface DeutschZettel {
 }
 
 export const DEUTSCH_ZETTEL: DeutschZettel = {
-  date: null,
+  date: '2026-12-04',   // Deutscharbeit am Freitag, 4.12.2026 (Angabe des Vaters, 29.11.)
   title: 'Verben und Adjektive',
   source: 'Deutschheft S. 26–40',
   topics: [
