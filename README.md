@@ -7,9 +7,11 @@ Spiel), darunter die Fächer. Ein festes Menü gibt es nicht; jede andere Seite 
 links ← (eine Ebene zurück) und 🏠 (Startseite).
 
 - **Mathe — Zahlenland** (`#/mathe`), siehe unten; Lernzettel: `#/schule`
-- **Deutsch — Wortinseln** (`#/deutsch`), Lernzettel: `#/arbeit/deutsch`: Verben-Dorf (Zeitformen, Heft S. 26–30) und
-  Adjektiv-Garten (Adjektive, Heft S. 31–40) mit zehn Häusern und einem Deutsch-Test.
-  Alles wird angetippt, die Handy-Tastatur bleibt zu.
+- **Deutsch — Wortinseln** (`#/deutsch`): dasselbe Prinzip wie das Zahlenland, aber Inseln
+  im Meer — je Lernportion eine Insel (`src/deutsch/islands.ts`, Karte in `seaLayout.ts`):
+  Verben-Insel (Heft S. 26–30), Adjektiv-Insel (S. 31–40), Schreib-Insel (Diktat-Turm).
+  Insel antippen → Häuser der Insel (`#/deutsch/insel/<id>`). Lernzettel mit Probearbeit:
+  `#/arbeit/deutsch`. Alles wird angetippt, die Handy-Tastatur bleibt zu.
 
 ## Panda-Rechenland
 

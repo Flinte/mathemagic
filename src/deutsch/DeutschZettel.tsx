@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft, Star } from 'lucide-react';
 import { HomeButton } from '../ui/HomeButton';
 import { LEVEL_TEXT, levelOf } from '../world/lernstand';
@@ -5,6 +6,7 @@ import { daysUntil } from '../world/exams';
 import { DEUTSCH_GAMES, type DeutschId } from './games';
 import { DEUTSCH_ZETTEL } from './lernzettel';
 import { dueItems, type DeutschSave } from './store';
+import { heftOnly, setHeftOnly } from './heft';
 
 // Der Lernzettel der Deutscharbeit — gleich aufgebaut wie der Mathe-Lernzettel
 // in der Schule: jede Zeile mit Lernstand und den passenden Spielen, unten die
@@ -41,6 +43,8 @@ export const DeutschZettel = ({ save, onPlay, onBack }: Props) => {
   const weakest = levels.some(l => l < 4) ? levels.indexOf(Math.min(...levels)) : -1;
   const due = dueItems(save.box).length;
   const count = (id: DeutschId) => save.stickers[id]?.length ?? 0;
+  const [onlyHeft, setOnlyHeft] = useState(heftOnly);
+  const toggle = () => { setHeftOnly(!onlyHeft); setOnlyHeft(!onlyHeft); };
 
   return (
     <div className="school-screen">
@@ -59,6 +63,13 @@ export const DeutschZettel = ({ save, onPlay, onBack }: Props) => {
             </p>
           )}
           <p className="dk-zettel-source">{z.title} · {z.source}</p>
+          <div className="dk-heft-switch">
+            <label>
+              <input type="checkbox" checked={onlyHeft} onChange={toggle} />
+              📒 Nur Wörter aus dem Heft
+            </label>
+            <span className="note">{onlyHeft ? 'Kurz vor der Arbeit: nur Wörter von den Heftseiten.' : 'Meist Heft-Wörter, ab und zu neue — so lernt man die Regel.'}</span>
+          </div>
           <ul className="topic-list">
             {z.topics.map((t, k) => (
               <li key={t.topic} className={k === weakest ? 'today' : ''}>

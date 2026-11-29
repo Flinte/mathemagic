@@ -1,168 +1,126 @@
 import './deutsch.css';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Star } from 'lucide-react';
-import { IsoScene } from '../iso/IsoScene';
+import { IsoScene, type At } from '../iso/IsoScene';
 import { HomeButton } from '../ui/HomeButton';
-import { buildScene, type House } from '../iso/build';
-import { DEUTSCH_GAMES, DEUTSCH_IDS, type DeutschId } from './games';
-import { heftOnly, setHeftOnly } from './heft';
+import { daysUntil } from '../world/exams';
+import type { DeutschId } from './games';
+import { ISLANDS, type IslandId } from './islands';
+import { DEUTSCH_ZETTEL } from './lernzettel';
+import { seaLayout } from './seaLayout';
 import { dueItems, type BoxItem } from './store';
-import { GROUPS } from './lernwoerter';
 
-// Der Woerterwald: zwei Inseln wie in Rechenland, je eine Lernportion aus dem
-// Deutschheft. Daneben die Liste — auf dem Handy sind die Haeuser klein.
-
-interface Island {
-  id: string;
-  name: string;
-  icon: string;
-  sub: string;
-  ground: string[];
-  houses: (House & { game?: DeutschId })[];
-}
-
-const ISLANDS: Island[] = [
-  {
-    // Kleines Dorf mit Uhrturm — "frueher und heute"
-    id: 'verben', name: 'Verben-Dorf', icon: '⏳', sub: 'Lernportion 3 · Zeitformen der Verben',
-    ground: [
-      'TgggggT',
-      'gpppppg',
-      'gpgggpg',
-      'gpgWgpg',
-      'gpppppg',
-      'tggpggb',
-      'Tggpggt',
-    ],
-    houses: [
-      { c: 0, r: 2, game: 'frueher-heute', floors: ['castle_tower', 'castle_window', 'castle_window'], roof: 'roof_pointBrown' },
-      { c: 2, r: 0, game: 'verb-familie', floors: ['building_doorWindows', 'building_windows'], roof: 'roof_gableGreen' },
-      { c: 6, r: 2, game: 'haben-sein', floors: ['building_door', 'building_windowsBeige', 'building_windowBeige'], roof: 'roof_pointPurple' },
-      { c: 5, r: 5, game: 'geschichten', floors: ['building_doorWindowsBeige'], roof: 'roof_roundedBrown' },
-      { c: 4, r: 0, floors: ['building_centerBeige'], roof: 'roof_slantBrown' },
-    ],
-  },
-  {
-    // Garten mit Teich, Beeten und einem Zoo-Tor
-    id: 'adjektive', name: 'Adjektiv-Garten', icon: '🌈', sub: 'Lernportion 4 · Adjektive',
-    ground: [
-      'TgggoooT',
-      'gppppoog',
-      'gpggpppg',
-      'gpgWgpgg',
-      'gppppppg',
-      'tfggpggb',
-      'Tfggpggt',
-      'ggggpggT',
-    ],
-    houses: [
-      { c: 0, r: 2, game: 'tierraetsel', floors: ['castle_gateOpen'], roof: 'roof_roundedGreen' },
-      { c: 2, r: 2, game: 'baukasten', floors: ['building_doorWindows', 'building_stack'], roof: 'roof_gablePurple' },
-      { c: 3, r: 0, game: 'gegenteil', floors: ['building_door'], roof: 'roof_slantGreen' },
-      { c: 7, r: 3, game: 'endungen', floors: ['building_doorWindowsBeige'], roof: 'roof_gableBeige' },
-      { c: 2, r: 6, game: 'ig-lich', floors: ['building_door', 'building_windows'], roof: 'roof_slantBrown' },
-      { c: 6, r: 6, game: 'vergleich', floors: ['castle_tower', 'castle_window', 'castle_window'], roof: 'roof_pointBeige' },
-    ],
-  },
-];
+// Die Wortinseln: dasselbe Prinzip wie das Zahlenland — Inseln antippen,
+// dann die Haeuser der Insel. Nur liegt hier alles im Meer.
+// Oben (wenn noetig) ein Band zur naechsten Deutscharbeit und die Fehler-Kiste.
 
 interface Props {
   stickers: Partial<Record<DeutschId, string[]>>;
   box: Record<string, BoxItem>;
+  onIsland: (id: IslandId) => void;
   onPlay: (g: DeutschId) => void;
+  onArbeit: () => void;
   onBack: () => void;
 }
 
-const GameCard = ({ id, n, onPlay }: { id: DeutschId; n: number; onPlay: (g: DeutschId) => void }) => {
-  const g = DEUTSCH_GAMES[id];
-  return (
-    <button className="game-card" style={{ borderLeftColor: g.color }} onClick={() => onPlay(id)}>
-      <span className="game-card-icon">{g.icon}</span>
-      <span className="game-card-label">{g.label}</span>
-      <span className="game-card-klasse">{g.heft.startsWith('S.') ? `Heft ${g.heft}` : g.heft}</span>
-      <span className="game-card-stars"><Star size={14} fill={n ? '#f59e0b' : 'none'} stroke={n ? 'none' : '#cbd5e1'} />{n}</span>
-    </button>
-  );
-};
-
-export const DeutschWorld = ({ stickers, box, onPlay, onBack }: Props) => {
-  const due = dueItems(box).length;
-  const waiting = Object.keys(box).length - due;
-  const pieces = useMemo(() => Object.fromEntries(ISLANDS.map(i => [i.id, buildScene({ ground: i.ground, houses: i.houses })])), []);
-  const count = (id: DeutschId) => stickers[id]?.length ?? 0;
+export const DeutschWorld = ({ stickers, box, onIsland, onPlay, onArbeit, onBack }: Props) => {
   const total = Object.values(stickers).flat().length;
-  const [onlyHeft, setOnlyHeft] = useState(heftOnly);
-  const toggle = () => { setHeftOnly(!onlyHeft); setOnlyHeft(!onlyHeft); };
+  const due = dueItems(box).length;
+  const examDays = DEUTSCH_ZETTEL.date ? daysUntil({ date: DEUTSCH_ZETTEL.date, topics: [] }) : -1;
+
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [aspect, setAspect] = useState(0);
+  useLayoutEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setAspect(e.contentRect.width / Math.max(1, e.contentRect.height)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const layout = aspect ? seaLayout(aspect) : null;
+
+  const islandAt = (at: At) => layout?.islands.find(t => {
+    const [c, r] = at(0);
+    return c >= t.c && c < t.c + t.size && r >= t.r && r < t.r + t.size;
+  });
+  const [hover, setHover] = useState<IslandId | null>(null);
+  const [pressed, setPressed] = useState<IslandId | null>(null);
+  const press = (id: IslandId) => {
+    setPressed(id);
+    window.setTimeout(() => { setPressed(null); onIsland(id); }, 140);
+  };
+
+  // Jede Insel schaukelt etwas anders — nicht im Gleichschritt
+  const delay = (i: number) => `${-i * 0.9}s`;
+  const layers = useMemo(() => (layout?.layers ?? []).map((l, i) => ({
+    key: l.id,
+    pieces: l.pieces,
+    className: `island-layer ${hover === l.id ? 'hover' : ''} ${pressed === l.id ? 'pressed' : ''}`,
+    style: { animationDelay: delay(i) },
+  })), [layout, hover, pressed]);
+  const starsOf = (id: IslandId) =>
+    ISLANDS.find(i => i.id === id)!.houses.reduce((n, h) => n + (h.game ? stickers[h.game]?.length ?? 0 : 0), 0);
 
   return (
-    <div className="town-screen dk-world">
-      <header className="town-header">
-        <button className="back-button-small" onClick={onBack} aria-label="Zurück"><ArrowLeft size={20} /></button>
+    <div className="sea-screen">
+      <header className="world-header">
+        <button className="back-button-small world-home" onClick={onBack} aria-label="Zurück"><ArrowLeft size={20} /></button>
         <HomeButton />
-        <span className="town-title">🏝️ Wortinseln</span>
-        <span className="world-score dk-world-score"><Star size={14} fill="#f59e0b" stroke="none" /> {total}</span>
+        <div>
+          <h1 className="village-title world-title sea-title">Wortinseln</h1>
+          <div className="world-subtitle sea-subtitle">🐼 Deutsch in Pandastadt</div>
+        </div>
+        <div className="world-score"><Star size={14} fill="#f59e0b" stroke="none" style={{ verticalAlign: 'middle' }} />&nbsp;{total}</div>
       </header>
 
-      <div className="dk-heft-switch">
-        <label>
-          <input type="checkbox" checked={onlyHeft} onChange={toggle} />
-          📒 Nur Wörter aus dem Heft
-        </label>
-        <span className="note">{onlyHeft ? 'Kurz vor der Arbeit: nur Wörter von den Heftseiten.' : 'Meist Heft-Wörter, ab und zu neue — so lernt man die Regel.'}</span>
-      </div>
-
-      {due > 0 ? (
-        <section className="dk-island dk-box-teaser">
-          <button className="game-card dk-box-card" style={{ borderLeftColor: DEUTSCH_GAMES.wiederholen.color }} onClick={() => onPlay('wiederholen')}>
-            <span className="game-card-icon">🔁</span>
-            <span className="game-card-label">Fehler-Kiste<small>{due} {due === 1 ? 'Aufgabe wartet' : 'Aufgaben warten'} auf dich</small></span>
-            <span className="dk-box-count">{due}</span>
+      {/* Der Lernzettel mit Probearbeit ist immer erreichbar — vor einer Arbeit mit Countdown */}
+      <div className="sea-bands">
+          <button className="sea-band exam" onClick={onArbeit}>
+            {examDays >= 0
+              ? <>📝 Deutscharbeit {examDays === 0 ? 'heute!' : examDays === 1 ? 'morgen!' : `in ${examDays} Tagen`} <span>Lernzettel →</span></>
+              : <>📝 Lernzettel und Probearbeit <span>→</span></>}
           </button>
-        </section>
-      ) : waiting > 0 && (
-        <p className="dk-box-later">🔁 {waiting} {waiting === 1 ? 'Aufgabe kommt' : 'Aufgaben kommen'} morgen noch einmal dran.</p>
-      )}
-
-      {ISLANDS.map(isl => (
-        <section key={isl.id} className="dk-island">
-          <h2 className="dk-island-title">{isl.icon} {isl.name}<small>{isl.sub}</small></h2>
-          <div className="town-body">
-            <div className="town-island dk-island-scene">
-              <IsoScene
-                pieces={pieces[isl.id]}
-                maxScale={0.7}
-                overlay={place => isl.houses.filter(h => h.game).map(h => {
-                  const g = DEUTSCH_GAMES[h.game!];
-                  const { left, top } = place(h.c, h.r, h.floors.length + (h.roof ? 1 : 0.2));
-                  return (
-                    <button key={h.game} className="house-sign" style={{ left, top, borderColor: g.color }} onClick={() => onPlay(h.game!)} title={g.label}>
-                      {g.icon}
-                    </button>
-                  );
-                })}
-              />
-            </div>
-            <ul className="town-games">
-              {/* Liste in der Reihenfolge der Heftseiten, nicht der Haeuser */}
-              {isl.houses.flatMap(h => (h.game ? [h.game] : [])).sort((a, b) => DEUTSCH_IDS.indexOf(a) - DEUTSCH_IDS.indexOf(b))
-                .map(id => <li key={id}><GameCard id={id} n={count(id)} onPlay={onPlay} /></li>)}
-            </ul>
-          </div>
-        </section>
-      ))}
-
-      <section className="dk-island">
-        <h2 className="dk-island-title">✏️ Rechtschreibung<small>Lernwörter · nicht aus dem Heft</small></h2>
-        <div className="dk-test-teaser dk-spell-teaser">
-          <GameCard id="lernwoerter" n={count('lernwoerter')} onPlay={onPlay} />
-          <p>{GROUPS.length} Gruppen: {GROUPS.map(g => g.name).join(' · ')}</p>
+          {due > 0 && (
+            <button className="sea-band box" onClick={() => onPlay('wiederholen')}>
+              🔁 {due} Fehler wiederholen
+            </button>
+          )}
         </div>
-      </section>
 
-      <section className="dk-island dk-test-teaser">
-        <GameCard id="deutsch-test" n={count('deutsch-test')} onPlay={onPlay} />
-        <p>Alle Themen gemischt — 13 Aufgaben wie in einer Arbeit.</p>
-      </section>
+      <main className="world-map sea-map" ref={frameRef}>
+        {layout && (
+          <IsoScene
+            pieces={layout.pieces}
+            maxScale={0.62}
+            canvas
+            layers={layers}
+            className={hover ? 'over-town' : ''}
+            onPick={at => { const t = islandAt(at); if (t) press(t.id); }}
+            onHover={at => { const id = at ? islandAt(at)?.id ?? null : null; if (id !== hover) setHover(id); }}
+            overlay={place => layout.islands.map((t, i) => {
+              const isl = ISLANDS.find(x => x.id === t.id)!;
+              // Fahne ueber der Inselmitte, Schild am vorderen Strand
+              const flag = place(t.c + t.size / 2 - 0.5, t.r + t.size / 2 - 0.5, 3.6);
+              const sign = place(t.c + t.size - 0.5, t.r + t.size - 0.5, 0);
+              const n = starsOf(t.id);
+              return (
+                <span key={t.id}>
+                  <span className="town-flag island-flag" style={{ left: flag.left, top: flag.top, animationDelay: delay(i) }} aria-hidden="true">
+                    <span className="town-flag-cloth">{isl.icon}</span>
+                  </span>
+                  <button className="inselschild" style={{ left: sign.left, top: sign.top }} onClick={() => press(t.id)}>
+                    <span className="inselschild-board">
+                      {isl.name}
+                      {n > 0 && <span className="ortsschild-stars"><Star size={10} fill="#f59e0b" stroke="none" />{n}</span>}
+                    </span>
+                    <span className="inselschild-post" />
+                  </button>
+                </span>
+              );
+            })}
+          />
+        )}
+      </main>
     </div>
   );
 };

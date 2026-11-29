@@ -28,3 +28,9 @@ export const DEUTSCH_GAMES: Record<DeutschId, DeutschGameInfo> = {
 };
 
 export const DEUTSCH_IDS = Object.keys(DEUTSCH_GAMES) as DeutschId[];
+
+// Kurzbezeichnung fuer Listen: "Heft S. 31" oder z. B. "Lernwörter"
+export const heftLabel = (id: DeutschId) => {
+  const h = DEUTSCH_GAMES[id].heft;
+  return h.startsWith('S.') ? `Heft ${h}` : h;
+};

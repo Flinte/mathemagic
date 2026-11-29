@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { GAMES, isPlayable, type Category } from './games';
 import { TOWNS, townOf, type TownId } from './towns';
 import { DEUTSCH_GAMES, type DeutschId } from '../deutsch/games';
+import { islandById, islandOf, type IslandId } from '../deutsch/islands';
 
 // Jede Ansicht hat eine eigene Adresse (#/dorf/mal, #/spiel/plus, …). Dadurch
 // fuehrt die Zurueck-Taste von Handy und Browser eine Ebene hoeher statt aus
@@ -14,6 +15,7 @@ export type Route =
   | { screen: 'deutsch' }
   | { screen: 'dgame'; game: DeutschId }
   | { screen: 'dzettel' }
+  | { screen: 'dinsel'; island: IslandId }
   | { screen: 'world' }
   | { screen: 'school' }
   | { screen: 'town'; town: TownId }
@@ -24,15 +26,17 @@ const toHash = (r: Route) =>
   : r.screen === 'deutsch' ? '#/deutsch'
   : r.screen === 'dgame' ? `#/deutsch/${r.game}`
   : r.screen === 'dzettel' ? '#/arbeit/deutsch'
+  : r.screen === 'dinsel' ? `#/deutsch/insel/${r.island}`
   : r.screen === 'world' ? '#/mathe'
   : r.screen === 'school' ? '#/schule'
   : r.screen === 'town' ? `#/dorf/${r.town}`
   : `#/spiel/${r.game}`;
 
 const parse = (hash: string): Route => {
-  const [kind, id] = hash.replace(/^#\/?/, '').split('/');
+  const [kind, id, sub] = hash.replace(/^#\/?/, '').split('/');
   if (kind === 'mathe') return { screen: 'world' };
   if (kind === 'arbeit') return id === 'mathe' ? { screen: 'school' } : { screen: 'dzettel' };
+  if (kind === 'deutsch' && id === 'insel' && islandById(sub)) return { screen: 'dinsel', island: sub as IslandId };
   if (kind === 'deutsch') return id && id in DEUTSCH_GAMES ? { screen: 'dgame', game: id as DeutschId } : { screen: 'deutsch' };
   if (kind === 'schule') return { screen: 'school' };
   if (kind === 'dorf' && TOWNS.some(t => t.id === id)) return { screen: 'town', town: id as TownId };
@@ -48,7 +52,8 @@ const parentOf = (r: Route): Route => {
     const town = townOf(r.game);
     return town ? { screen: 'town', town: town.id } : { screen: 'world' };
   }
-  if (r.screen === 'dgame') return { screen: 'deutsch' };
+  if (r.screen === 'dgame') { const i = islandOf(r.game); return i ? { screen: 'dinsel', island: i.id } : { screen: 'deutsch' }; }
+  if (r.screen === 'dinsel') return { screen: 'deutsch' };
   if (r.screen === 'school' || r.screen === 'town') return { screen: 'world' };
   return { screen: 'home' };
 };

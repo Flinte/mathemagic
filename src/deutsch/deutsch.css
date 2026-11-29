@@ -215,3 +215,59 @@
 .dk-key.on { background: #0277bd; color: #fff; border-color: #01579b; }
 .dk-check { margin-top: 0.4rem; font-size: 1.2rem; padding: 0.65rem 2rem; }
 .dk-check:disabled { opacity: 0.45; cursor: default; }
+
+/* ======================================================
+   WORTINSELN — Meer statt Wiese, sonst wie das Zahlenland
+   ====================================================== */
+.sea-screen {
+  height: 100svh; box-sizing: border-box; display: flex; flex-direction: column;
+  padding: 0.5rem clamp(0.5rem, 2vw, 1.5rem);
+  background: linear-gradient(180deg, #6ec6ff 0%, #a7dcf7 45%, #d9f1fb 100%);
+}
+.sea-title { border-color: #fff; background: rgba(2, 119, 189, 0.25); }
+.sea-subtitle { color: #01579b; }
+.sea-map { flex: 1; min-height: 0; position: relative; }
+
+/* Bänder unter dem Kopf: Arbeit und Fehler-Kiste */
+.sea-bands { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 0.4rem auto 0; width: 100%; max-width: 1400px; }
+.sea-band {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.6rem;
+  border-radius: 999px; padding: 0.4rem 1rem; font-weight: 700; font-size: clamp(0.9rem, 3.6vw, 1.05rem);
+  box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+}
+.sea-band.exam { background: #2f5d45; color: #fde68a; border: 3px solid #8d5a2b; font-family: 'Patrick Hand', cursive; font-size: clamp(1.05rem, 4.2vw, 1.25rem); font-weight: 400; }
+.sea-band.exam span { color: #d1fae5; }
+.sea-band.box { background: #fff8e1; color: #4e342e; border: 3px solid #6d4c41; }
+
+/* Inseln schaukeln auf dem Wasser — langsamer und mit leichtem Neigen */
+.island-layer { animation: islandRock 4.2s ease-in-out infinite; transition: translate 0.18s ease-out; will-change: transform; pointer-events: none; transform-origin: 50% 70%; }
+.island-layer.hover { translate: 0 -6px; }
+.island-layer.pressed { translate: 0 3px; transition-duration: 0.08s; }
+.island-flag { animation: islandRock 4.2s ease-in-out infinite; }
+@keyframes islandRock { 0%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-3px) rotate(-0.4deg); } 70% { transform: translateY(-1px) rotate(0.4deg); } }
+@media (prefers-reduced-motion: reduce) { .island-layer, .island-flag { animation: none; } }
+
+/* Inselschild: Holzbrett am Strand statt gelbem Ortsschild */
+.inselschild {
+  all: unset; position: absolute; translate: -50% -100%;
+  display: flex; flex-direction: column; align-items: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; z-index: 2;
+}
+.inselschild-board {
+  position: relative; background: #a1693b; color: #fff8e1;
+  border: 2px solid #5d3a1a; border-radius: 6px; padding: 3px 12px;
+  font-weight: 800; font-size: clamp(0.72rem, 2.5vw, 1rem); white-space: nowrap;
+  text-shadow: 0 1px 0 #5d3a1a; box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+  background-image: repeating-linear-gradient(0deg, transparent 0 6px, rgba(0,0,0,0.08) 6px 7px);
+  transition: transform 0.15s;
+}
+.inselschild:hover .inselschild-board, .inselschild:focus-visible .inselschild-board { transform: scale(1.08); }
+.inselschild-post { width: 5px; height: clamp(8px, 1.6vw, 16px); background: #5d3a1a; border-radius: 0 0 2px 2px; }
+
+/* Inselseite */
+.sea-island-screen { background: linear-gradient(180deg, #6ec6ff 0%, #b8e3f8 55%, #e6f6fd 100%); }
+.sea-island-sub { margin: 0.4rem auto 0; padding: 0 1rem; max-width: 1200px; color: #01579b; font-weight: 600; }
+
+/* Lernzettel: Schalter "Nur Heft-Wörter" */
+.lernzettel .dk-heft-switch { padding: 0; margin: 0 0 0.9rem; }
+.dk-zettel-source { margin: 0 0 0.6rem; color: #475569; }

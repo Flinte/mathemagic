@@ -17,6 +17,8 @@ import { Home } from './home/Home';
 import { DeutschWorld } from './deutsch/DeutschWorld';
 import { DeutschGame } from './deutsch/DeutschGame';
 import { DeutschZettel } from './deutsch/DeutschZettel';
+import { IslandView } from './deutsch/IslandView';
+import { islandById } from './deutsch/islands';
 import { useDeutschSave } from './deutsch/store';
 
 
@@ -1405,7 +1407,17 @@ export default function App() {
     />
   );
   if (route.screen === 'dzettel') return <DeutschZettel save={deutsch.save} onPlay={game => go({ screen: 'dgame', game })} onBack={back} />;
-  if (route.screen === 'deutsch') return <DeutschWorld stickers={deutsch.save.stickers} box={deutsch.save.box}onPlay={game => go({ screen: 'dgame', game })} onBack={back} />;
+  if (route.screen === 'deutsch') return (
+    <DeutschWorld
+      stickers={deutsch.save.stickers}
+      box={deutsch.save.box}
+      onIsland={island => go({ screen: 'dinsel', island })}
+      onPlay={game => go({ screen: 'dgame', game })}
+      onArbeit={() => go({ screen: 'dzettel' })}
+      onBack={back}
+    />
+  );
+  if (route.screen === 'dinsel') return <IslandView island={islandById(route.island)!} stickers={deutsch.save.stickers} onPlay={game => go({ screen: 'dgame', game })} onBack={back} />;
   if (route.screen === 'dgame') return (
     <DeutschGame
       key={route.game}
