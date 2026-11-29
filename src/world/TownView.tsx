@@ -1,4 +1,5 @@
 import { ArrowLeft, Star } from 'lucide-react';
+import { HomeButton } from '../ui/HomeButton';
 import { IsoScene } from '../iso/IsoScene';
 import { GAMES, isPlayable, type Category, type GameId } from './games';
 import type { Town } from './towns';
@@ -24,6 +25,7 @@ export const TownView = ({ town, stickers, totalStickers, onPlay, onBack }: Prop
     <div className="town-screen">
       <header className="town-header">
         <button className="back-button-small" onClick={onBack} aria-label="Zurück zur Karte"><ArrowLeft size={20} /></button>
+        <HomeButton />
         <span className="town-title">{town.icon} {town.name}</span>
       </header>
 

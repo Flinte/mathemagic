@@ -5,6 +5,7 @@ import { IsoScene, type At } from '../iso/IsoScene';
 import { TOWNS, type TownId } from './towns';
 import { currentAnimal } from './islands';
 import { mapLayout } from './mapLayout';
+import { HomeButton } from '../ui/HomeButton';
 import { daysUntil, formatDate, nextExam } from './exams';
 
 interface Props {
@@ -69,10 +70,11 @@ export const WorldMap = ({ stickers, onOpenTown, onOpenSchool, onReset, onHome }
   return (
     <div className="world-screen">
       <header className="world-header">
-        <button className="back-button-small world-home" onClick={onHome} aria-label="Zum Schulhof"><ArrowLeft size={20} /></button>
+        <button className="back-button-small world-home" onClick={onHome} aria-label="Zurück"><ArrowLeft size={20} /></button>
+        <HomeButton />
         <div>
-          <h1 className="village-title world-title">Panda-Rechenland</h1>
-          <div className="world-subtitle">🐼 für die Panda-Klasse 3b</div>
+          <h1 className="village-title world-title">Zahlenland</h1>
+          <div className="world-subtitle">🐼 Mathe in Pandastadt</div>
         </div>
         <div className="world-score">
           {currentAnimal(total).emoji}&nbsp;

@@ -23,7 +23,7 @@ export const DEUTSCH_GAMES: Record<DeutschId, DeutschGameInfo> = {
   vergleich:       { label: 'Siegertreppchen',   icon: '🏆', color: '#f9a825', heft: 'S. 36, 37' },
   baukasten:       { label: 'Wort-Baukasten',    icon: '🧱', color: '#e53935', heft: 'S. 39, 40' },
   lernwoerter:     { label: 'Diktat-Turm',       icon: '✏️', color: '#0277bd', heft: 'Lernwörter' },
-  'deutsch-test':  { label: 'Deutsch-Test',      icon: '📝', color: '#c62828', heft: 'S. 26–40' },
+  'deutsch-test':  { label: 'Probearbeit Deutsch',      icon: '📝', color: '#c62828', heft: 'S. 26–40' },
   wiederholen:     { label: 'Fehler-Kiste',      icon: '🔁', color: '#6d4c41', heft: 'Wiederholen' },
 };
 

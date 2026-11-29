@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { StarProgress } from '../games/GameChrome';
 import { drawFresh, pick, playSound, shuffle, STICKERS } from '../games/shared';
 import { PandaStamp } from '../ui/Panda';
+import { HomeButton } from '../ui/HomeButton';
 import { DeutschCard, type OnDone } from './DeutschCard';
 import { SpellCard } from './SpellCard';
 import { DEUTSCH_GAMES, type DeutschId } from './games';
@@ -31,6 +32,7 @@ const Header = ({ game, onBack }: { game: DeutschId; onBack: () => void }) => {
   return (
     <div className="game-header" style={{ background: g.color }}>
       <button className="back-button-small" onClick={onBack} aria-label="Zurück"><ArrowLeft size={20} /></button>
+      <HomeButton />
       <span className="game-header-icon">{g.icon}</span>
       <span className="game-header-title">{g.label}</span>
       <span className="dk-heft-ref">{g.heft.startsWith('S.') ? `Heft ${g.heft}` : g.heft}</span>

@@ -16,6 +16,7 @@ import type { Topic } from './games/zr1000/tasks';
 import { Home } from './home/Home';
 import { DeutschWorld } from './deutsch/DeutschWorld';
 import { DeutschGame } from './deutsch/DeutschGame';
+import { DeutschZettel } from './deutsch/DeutschZettel';
 import { useDeutschSave } from './deutsch/store';
 
 
@@ -1389,7 +1390,7 @@ export default function App() {
   const onMarkCell = (key: string) => setState(p => ({ ...p, multiplicationGrid: { ...p.multiplicationGrid, [key]: true } }));
   const reset = () => { if (window.confirm('Spielstand wirklich zurücksetzen?')) { setState({ stickers: DEFAULT_STICKERS, performance: {}, multiplicationGrid: {}, topicStats: {} }); localStorage.removeItem('mathemagic-save'); } };
 
-  // ── Schulhof und Deutsch ──
+  // ── Startseite (Pandastadt) und Deutsch ──
   // Rechenland darunter bleibt, wie es war; es hat nur einen eigenen Eingang.
   if (route.screen === 'home') return (
     <Home
@@ -1400,8 +1401,10 @@ export default function App() {
       onMatheGame={play}
       onDeutsch={() => go({ screen: 'deutsch' })}
       onDeutschGame={game => go({ screen: 'dgame', game })}
+      onArbeit={fach => go(fach === 'mathe' ? { screen: 'school' } : { screen: 'dzettel' })}
     />
   );
+  if (route.screen === 'dzettel') return <DeutschZettel save={deutsch.save} onPlay={game => go({ screen: 'dgame', game })} onBack={back} />;
   if (route.screen === 'deutsch') return <DeutschWorld stickers={deutsch.save.stickers} box={deutsch.save.box}onPlay={game => go({ screen: 'dgame', game })} onBack={back} />;
   if (route.screen === 'dgame') return (
     <DeutschGame

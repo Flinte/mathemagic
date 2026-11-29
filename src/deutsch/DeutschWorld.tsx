@@ -2,6 +2,7 @@ import './deutsch.css';
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Star } from 'lucide-react';
 import { IsoScene } from '../iso/IsoScene';
+import { HomeButton } from '../ui/HomeButton';
 import { buildScene, type House } from '../iso/build';
 import { DEUTSCH_GAMES, DEUTSCH_IDS, type DeutschId } from './games';
 import { heftOnly, setHeftOnly } from './heft';
@@ -96,8 +97,9 @@ export const DeutschWorld = ({ stickers, box, onPlay, onBack }: Props) => {
   return (
     <div className="town-screen dk-world">
       <header className="town-header">
-        <button className="back-button-small" onClick={onBack} aria-label="Zurück zum Schulhof"><ArrowLeft size={20} /></button>
-        <span className="town-title">🌳 Wörterwald</span>
+        <button className="back-button-small" onClick={onBack} aria-label="Zurück"><ArrowLeft size={20} /></button>
+        <HomeButton />
+        <span className="town-title">🏝️ Wortinseln</span>
         <span className="world-score dk-world-score"><Star size={14} fill="#f59e0b" stroke="none" /> {total}</span>
       </header>
 

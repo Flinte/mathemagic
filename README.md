@@ -1,11 +1,13 @@
-# Panda-Klasse 3b 🐼
+# Pandastadt 🐼 — Lernakademie der Panda-Klasse 3b
 
-Eine Lern-App für die Grundschule mit zwei Fächern. Sie beginnt auf dem **Schulhof**:
-Der Klassen-Panda begrüßt das Kind mit Namen, an der Tafel steht, was als Nächstes
-drankommt (mit Lernstand je Thema), und darunter geht es in die Fächer:
+Eine Lern-App für die Grundschule mit zwei Fächern. Auf der **Startseite** begrüßt der
+Klassen-Panda das Kind mit Namen. Für jede angekündigte Arbeit gibt es eine kleine
+Kreidetafel mit den drei schwächsten Themen (Karte → Lernzettel, Thema → direkt ins
+Spiel), darunter die Fächer. Ein festes Menü gibt es nicht; jede andere Seite hat oben
+links ← (eine Ebene zurück) und 🏠 (Startseite).
 
-- **Mathe — Panda-Rechenland** (`#/mathe`), siehe unten
-- **Deutsch — Wörterwald** (`#/deutsch`): Verben-Dorf (Zeitformen, Heft S. 26–30) und
+- **Mathe — Zahlenland** (`#/mathe`), siehe unten; Lernzettel: `#/schule`
+- **Deutsch — Wortinseln** (`#/deutsch`), Lernzettel: `#/arbeit/deutsch`: Verben-Dorf (Zeitformen, Heft S. 26–30) und
   Adjektiv-Garten (Adjektive, Heft S. 31–40) mit zehn Häusern und einem Deutsch-Test.
   Alles wird angetippt, die Handy-Tastatur bleibt zu.
 

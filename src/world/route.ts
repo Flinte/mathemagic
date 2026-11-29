@@ -13,6 +13,7 @@ export type Route =
   | { screen: 'home' }
   | { screen: 'deutsch' }
   | { screen: 'dgame'; game: DeutschId }
+  | { screen: 'dzettel' }
   | { screen: 'world' }
   | { screen: 'school' }
   | { screen: 'town'; town: TownId }
@@ -22,6 +23,7 @@ const toHash = (r: Route) =>
   r.screen === 'home' ? '#/'
   : r.screen === 'deutsch' ? '#/deutsch'
   : r.screen === 'dgame' ? `#/deutsch/${r.game}`
+  : r.screen === 'dzettel' ? '#/arbeit/deutsch'
   : r.screen === 'world' ? '#/mathe'
   : r.screen === 'school' ? '#/schule'
   : r.screen === 'town' ? `#/dorf/${r.town}`
@@ -30,6 +32,7 @@ const toHash = (r: Route) =>
 const parse = (hash: string): Route => {
   const [kind, id] = hash.replace(/^#\/?/, '').split('/');
   if (kind === 'mathe') return { screen: 'world' };
+  if (kind === 'arbeit') return id === 'mathe' ? { screen: 'school' } : { screen: 'dzettel' };
   if (kind === 'deutsch') return id && id in DEUTSCH_GAMES ? { screen: 'dgame', game: id as DeutschId } : { screen: 'deutsch' };
   if (kind === 'schule') return { screen: 'school' };
   if (kind === 'dorf' && TOWNS.some(t => t.id === id)) return { screen: 'town', town: id as TownId };
@@ -53,6 +56,13 @@ const parentOf = (r: Route): Route => {
 // Wie tief man innerhalb der App navigiert hat. Steht im History-Eintrag, damit
 // "zurueck" nur dann history.back() nutzt, wenn davor auch eine App-Seite liegt.
 const depth = (): number => (window.history.state as { depth?: number } | null)?.depth ?? 0;
+
+// Von ueberall direkt zur Startseite (kleiner 🏠-Knopf). Laeuft ueber den
+// Verlauf wie jede andere Navigation, damit "zurueck" danach stimmt.
+export const goHome = () => {
+  window.history.pushState({ depth: depth() + 1 }, '', '#/');
+  window.dispatchEvent(new PopStateEvent('popstate'));
+};
 
 export const useRoute = () => {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));

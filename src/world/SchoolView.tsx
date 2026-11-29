@@ -1,4 +1,5 @@
 import { ArrowLeft, Star } from 'lucide-react';
+import { HomeButton } from '../ui/HomeButton';
 import { GAMES, isPlayable, type Category, type GameId } from './games';
 import { EXAMS, daysUntil, formatDate, nextExam, type Exam, type ExamTopic } from './exams';
 import { LEVEL_TEXT, levelOf, type TopicStats } from './lernstand';
@@ -70,7 +71,8 @@ export const SchoolView = ({ stickers, topicStats, onPlay, onBack }: Props) => {
   return (
     <div className="school-screen">
       <header className="town-header">
-        <button className="back-button-small" onClick={onBack} aria-label="Zurück zur Karte"><ArrowLeft size={20} /></button>
+        <button className="back-button-small" onClick={onBack} aria-label="Zurück"><ArrowLeft size={20} /></button>
+        <HomeButton />
         <span className="town-title">🏫 Schule</span>
       </header>
 
