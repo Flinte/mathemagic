@@ -2,7 +2,7 @@
 
 Eine Lern-App für die Grundschule mit zwei Fächern. Auf der **Startseite** begrüßt der
 Klassen-Panda das Kind mit Namen. Für jede angekündigte Arbeit gibt es eine kleine
-Kreidetafel mit den drei schwächsten Themen (Karte → Lernzettel, Thema → direkt ins
+Kreidetafel mit allen Themen der Arbeit (Karte → Lernzettel, Thema → direkt ins
 Spiel), darunter die Fächer. Ein festes Menü gibt es nicht; jede andere Seite hat oben
 links ← (eine Ebene zurück) und 🏠 (Startseite).
 

@@ -6,6 +6,8 @@ import { NumInput, type NumInputHandle } from '../../ui/NumInput';
 import { keypad } from '../../ui/keypadStore';
 import { PandaStamp, PandaTip, TeacherCheck, TeacherCross } from '../../ui/Panda';
 import { PlaceTable } from './visuals';
+import { GridField } from './GridField';
+import { gridRight, ownCells, type Cells } from './geo';
 import { getName } from '../../ui/profile';
 import { EXAM_PLAN, GAME_TASKS, isRight, isShortEuro, type Task, type TaskGameId, type Topic } from './tasks';
 
@@ -45,6 +47,7 @@ const TaskCard = ({ task, mode, onDone, graded = false, onStatus, number }: Card
   const [shortEuro, setShortEuro] = useState(false);   // 0,5 statt 0,50 getippt
   const [picked, setPicked] = useState<number[]>([]);         // Auswahl bzw. Reihenfolge
   const [counts, setCounts] = useState<[number, number, number]>([0, 0, 0]);
+  const [cells, setCells] = useState<Cells>({});
   const [shake, setShake] = useState(-1);
   const refs = useRef<(NumInputHandle | null)[]>([]);
   const timer = useRef(0);
@@ -61,6 +64,7 @@ const TaskCard = ({ task, mode, onDone, graded = false, onStatus, number }: Card
     if (task.choice) return picked.length === 0 ? 'empty' : picked[0] === task.choice.correct ? 'right' : 'wrong';
     if (task.order) return picked.length === 0 ? 'empty' : picked.every((v, i) => v === sorted[i]) && picked.length === sorted.length ? 'right' : 'wrong';
     if (task.build !== undefined) return counts.every(c => c === 0) ? 'empty' : counts[0] * 100 + counts[1] * 10 + counts[2] === task.build ? 'right' : 'wrong';
+    if (task.grid) return Object.keys(ownCells(task.grid, cells)).length === 0 ? 'empty' : gridRight(task.grid, cells) ? 'right' : 'wrong';
     return 'empty';
   };
   const current = status();
@@ -77,6 +81,7 @@ const TaskCard = ({ task, mode, onDone, graded = false, onStatus, number }: Card
   const reveal = () => {
     setPhase('reveal');
     if (task.build !== undefined) setCounts(digitsOf(task.build));
+    if (task.grid) setCells(task.grid.target);
   };
   const wrong = () => {
     playSound('wrong');
@@ -226,6 +231,13 @@ const TaskCard = ({ task, mode, onDone, graded = false, onStatus, number }: Card
     else wrong();
   };
 
+  // ── Kaestchen ausmalen ──
+  const checkGrid = () => {
+    if (phase !== 'ask' || !task.grid) return;
+    if (gridRight(task.grid, cells)) right();
+    else wrong();
+  };
+
   const help = () => { if (!showHint) setShowHint(true); else reveal(); };
   const showMarks = sheet ? graded : phase !== 'ask';
 
@@ -246,7 +258,8 @@ const TaskCard = ({ task, mode, onDone, graded = false, onStatus, number }: Card
             const isPicked = picked.includes(i);
             const state = showMarks && i === task.choice!.correct && (!sheet || isPicked || graded) ? 'right'
               : isPicked ? (showMarks || !sheet ? (i === task.choice!.correct ? 'right' : 'wrong') : 'picked') : '';
-            return <button key={o} className={`tk-choice ${state}`} onClick={() => choose(i)}>{o}</button>;
+            const pic = task.choice!.pics?.[i];
+            return <button key={o} className={`tk-choice ${pic ? 'with-pic' : ''} ${state}`} onClick={() => choose(i)}>{pic}{o}</button>;
           })}
         </div>
       )}
@@ -268,6 +281,16 @@ const TaskCard = ({ task, mode, onDone, graded = false, onStatus, number }: Card
         <>
           <PlaceTable counts={counts} onChange={locked ? undefined : setCounts} />
           {!sheet && phase === 'ask' && <button className="tk-next" onClick={checkBuild}>Fertig ✓</button>}
+        </>
+      )}
+
+      {task.grid && (
+        <>
+          <GridField spec={task.grid} cells={cells} onChange={locked ? undefined : setCells} />
+          {!sheet && phase === 'ask' && <button className="tk-next" onClick={checkGrid}>Fertig ✓</button>}
+          {sheet && graded && current !== 'right' && (
+            <div className="tk-teacher-note">So wäre es richtig:<GridField spec={task.grid} cells={task.grid.target} small /></div>
+          )}
         </>
       )}
 
@@ -330,6 +353,9 @@ const PRACTICE_IN: Record<Topic, TaskGameId> = {
   stellenwert: 'stellenwert', plaettchen: 'stellenwert', zahlwort: 'stellenwert',
   streifen: 'tausender-streifen', folgen: 'tausender-streifen', nachfolger: 'tausender-streifen', ordnen: 'tausender-streifen',
   strahl: 'zahlenstrahl', nachbarn: 'runden', runden: 'runden', geld: 'geld',
+  'kopf-plus': 'kopf-1000', 'kopf-minus': 'kopf-1000', 'schritt-plus': 'rechenwege', 'schritt-minus': 'rechenwege',
+  zahlenraetsel: 'raetsel-1000', ueberschlag: 'ueberschlag', sach: 'sach-1000',
+  vergroessern: 'lupe', muster: 'lupe', symmetrie: 'spiegel',
 };
 
 const today = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -367,7 +393,7 @@ export const Probearbeit = ({ onWin, onBack, onResult }: { onWin: (s: string) =>
           <span>Datum: <span className="handwriting">{today()}</span></span>
           <span className="exam-code">PA</span>
         </div>
-        <h2 className="exam-title">Probearbeit · Zahlenraum bis 1000</h2>
+        <h2 className="exam-title">Probearbeit · Mathearbeit Nr. 3</h2>
 
         {graded && (
           <div className="exam-grade">

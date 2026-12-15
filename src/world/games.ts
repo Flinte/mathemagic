@@ -8,7 +8,9 @@ export type Category =
   | 'sachaufgaben' | 'platzhalter' | 'punkt-vor-strich' | 'uhrzeit'
   | 'zahlen-fabrik' | 'meister-zelt' | 'differenz-jagd' | 'zahlen-mauer'
   // Zahlenraum bis 1000 — Mathearbeit am 17.11.2026
-  | 'stellenwert' | 'tausender-streifen' | 'zahlenstrahl' | 'runden' | 'geld' | 'probearbeit';
+  | 'stellenwert' | 'tausender-streifen' | 'zahlenstrahl' | 'runden' | 'geld' | 'probearbeit'
+  // Mathearbeit Nr. 3 am 17.12.2026
+  | 'kopf-1000' | 'rechenwege' | 'ueberschlag' | 'raetsel-1000' | 'sach-1000' | 'lupe' | 'spiegel';
 
 // Spiele, die schon geplant, aber noch nicht gebaut sind, erscheinen als
 // Baustelle (Geruest im Dorf, ausgegrauter Knopf auf dem Lernzettel).
@@ -53,6 +55,14 @@ export const GAMES: Record<GameId, GameInfo> = {
   runden:                 { label: 'Runden-Turm',       icon: '🎯', color: '#ef6c00', klasse: 3 },
   geld:                   { label: 'Geld-Laden',        icon: '💶', color: '#2e7d32', klasse: 3 },
   probearbeit:            { label: 'Probearbeit',       icon: '📝', color: '#c62828', klasse: 3 },
+
+  'kopf-1000':            { label: 'Kopfrechen-Turm',   icon: '🧠', color: '#d81b60', klasse: 3 },
+  rechenwege:             { label: 'Rechenwege-Haus',   icon: '🪜', color: '#3949ab', klasse: 3 },
+  ueberschlag:            { label: 'Überschlag-Warte',  icon: '🔭', color: '#00838f', klasse: 3 },
+  'raetsel-1000':         { label: 'Rätsel-Turm',       icon: '🧩', color: '#6d4c41', klasse: 3 },
+  'sach-1000':            { label: 'Sachaufgaben-Post', icon: '📮', color: '#e65100', klasse: 3 },
+  lupe:                   { label: 'Lupen-Haus',        icon: '🔍', color: '#558b2f', klasse: 3 },
+  spiegel:                { label: 'Spiegel-Schloss',   icon: '🪞', color: '#8e24aa', klasse: 3 },
 };
 
 export const isPlayable = (id: GameId): id is Category => !GAMES[id].planned;

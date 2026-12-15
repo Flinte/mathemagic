@@ -18,6 +18,21 @@ export interface Exam {
 
 export const EXAMS: Exam[] = [
   {
+    // Checkliste fuer die Mathearbeit Nr. 3 / Klasse 3 / 1. Halbjahr
+    date: '2026-12-17',
+    topics: [
+      { text: 'Addition im Kopf', games: ['kopf-1000'], topics: ['kopf-plus'] },
+      { text: 'Addition in Schritten', games: ['rechenwege'], topics: ['schritt-plus'] },
+      { text: 'Subtraktion im Kopf', games: ['kopf-1000'], topics: ['kopf-minus'] },
+      { text: 'Subtraktion in Schritten', games: ['rechenwege'], topics: ['schritt-minus'] },
+      { text: 'Zahlenrätsel', games: ['raetsel-1000'], topics: ['zahlenraetsel'] },
+      { text: 'Überschlagen', games: ['ueberschlag'], topics: ['ueberschlag'] },
+      { text: 'Sachaufgaben', games: ['sach-1000'], topics: ['sach'] },
+      { text: 'Vergrößern, verkleinern', games: ['lupe'], topics: ['vergroessern', 'muster'] },
+      { text: 'Symmetrie', games: ['spiegel'], topics: ['symmetrie'] },
+    ],
+  },
+  {
     date: '2026-11-17',
     topics: [
       { text: 'Zahlen in der Stellenwertschreibweise erkennen, Geheimschrift', games: ['stellenwert'], topics: ['stellenwert'] },

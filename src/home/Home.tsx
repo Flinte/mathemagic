@@ -147,7 +147,7 @@ export const Home = ({ mathStickers, mathStats, deutsch, onMathe, onMatheGame, o
                 <span className="exam-card-more">Lernzettel →</span>
               </button>
               <ul>
-                {weakest(ex.lines).map(l => (
+                {ex.lines.map(l => (
                   <li key={l.text}>
                     <button className="tafel-line" onClick={l.open}>
                       <ChalkBoxes level={l.level} /><span>{l.text}</span>

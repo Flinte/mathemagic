@@ -6,6 +6,8 @@ import type { ReactNode } from 'react';
 import { pick, randInt, shuffle } from '../shared';
 import { numberWord } from './words';
 import { Cross, MoneyPile, NumberLine, PlaceTable, Strip } from './visuals';
+import { ARBEIT3_PLAN, ARBEIT3_TASKS } from './arbeit3';
+import type { GridSpec } from './geo';
 
 // Aufgaben fuer die Mathearbeit am 17.11.2026 (Zahlenraum bis 1000). Jede
 // Aufgabe beschreibt sich selbst — Text, Bild, Eingabefelder, Loesung —, damit
@@ -13,7 +15,10 @@ import { Cross, MoneyPile, NumberLine, PlaceTable, Strip } from './visuals';
 
 export type Topic =
   | 'stellenwert' | 'plaettchen' | 'streifen' | 'folgen' | 'zahlwort'
-  | 'strahl' | 'nachfolger' | 'nachbarn' | 'runden' | 'ordnen' | 'geld';
+  | 'strahl' | 'nachfolger' | 'nachbarn' | 'runden' | 'ordnen' | 'geld'
+  // Mathearbeit Nr. 3 (17.12.2026)
+  | 'kopf-plus' | 'schritt-plus' | 'kopf-minus' | 'schritt-minus' | 'zahlenraetsel'
+  | 'ueberschlag' | 'sach' | 'vergroessern' | 'muster' | 'symmetrie';
 
 // Reihenfolge und Wortlaut wie auf dem Lernzettel
 export const TOPIC_LABEL: Record<Topic, string> = {
@@ -28,6 +33,16 @@ export const TOPIC_LABEL: Record<Topic, string> = {
   runden: 'Runden auf Zehner, auf Hunderter',
   ordnen: 'Zahlen ordnen',
   geld: 'Geld, Kommaschreibweise, Sachaufgaben',
+  'kopf-plus': 'Addition im Kopf',
+  'schritt-plus': 'Addition in Schritten',
+  'kopf-minus': 'Subtraktion im Kopf',
+  'schritt-minus': 'Subtraktion in Schritten',
+  zahlenraetsel: 'Zahlenrätsel',
+  ueberschlag: 'Überschlagen',
+  sach: 'Sachaufgaben',
+  vergroessern: 'Vergrößern, verkleinern',
+  muster: 'Muster, Bandornamente',
+  symmetrie: 'Symmetrie',
 };
 
 export type Slot = (i: number) => ReactNode;
@@ -39,9 +54,10 @@ export interface Task {
   view?: (slot: Slot) => ReactNode;
   answers?: string[];         // je Eingabefeld die richtige Zahl
   comma?: boolean;            // Felder mit Komma (Euro), verglichen in Cent
-  choice?: { options: string[]; correct: number };
+  choice?: { options: string[]; correct: number; pics?: ReactNode[] };   // pics: Bilder statt Text
   order?: number[];           // diese Zahlen von klein nach gross antippen
   build?: number;             // diese Zahl mit Plaettchen legen
+  grid?: GridSpec;            // Kaestchen ausmalen (Geometrie)
   solution: string;           // wird nach einem Fehler gezeigt
   hint: string;               // Tipp: wie man auf die Loesung kommt, ohne sie zu verraten
 }
@@ -407,13 +423,16 @@ export const GAME_TASKS = {
   zahlenstrahl: [strahlLesen, strahlLesen, strahlWaehlen],
   runden: [nachbarzehner, nachbarhunderter, runden(10), runden(10), runden(100), runden(100)],
   geld: [kommaSchreiben, kommaLesen, centInEuro, muenzenZaehlen, muenzenZaehlen, einkauf, einkauf],
+  ...ARBEIT3_TASKS,
 } as const;
 
 export type TaskGameId = keyof typeof GAME_TASKS;
 
 // Die Probearbeit: zu jedem Thema des Lernzettels eine Aufgabe, in der
 // Reihenfolge des Zettels — wie es in der echten Arbeit wohl auch sein wird.
-export const EXAM_PLAN: (() => Task)[][] = [
+// Die Probearbeit gehoert immer zur naechsten Arbeit — jetzt Nr. 3.
+export const EXAM_PLAN: (() => Task)[][] = ARBEIT3_PLAN;
+export const EXAM_PLAN_1000: (() => Task)[][] = [
   [geheimschrift, zerlegen],
   [plaettchenLesen, plaettchenLegen],
   [streifen, nachbarKreuz],

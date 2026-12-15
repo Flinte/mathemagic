@@ -46,6 +46,7 @@ const DEFAULT_STICKERS: Record<Category, string[]> = {
   sachaufgaben: [], platzhalter: [], 'punkt-vor-strich': [], uhrzeit: [],
   'zahlen-fabrik': [], 'meister-zelt': [], 'differenz-jagd': [], 'zahlen-mauer': [],
   stellenwert: [], 'tausender-streifen': [], zahlenstrahl: [], runden: [], geld: [], probearbeit: [],
+  'kopf-1000': [], rechenwege: [], ueberschlag: [], 'raetsel-1000': [], 'sach-1000': [], lupe: [], spiegel: [],
 };
 
 // Namen wechseln die Aufgabentexte durch, ohne die Rechnung zu aendern — das
