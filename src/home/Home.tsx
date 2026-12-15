@@ -115,7 +115,7 @@ export const Home = ({ mathStickers, mathStats, deutsch, onMathe, onMatheGame, o
     <div className="home-screen">
       <header className="home-header">
         <div className="home-brand">
-          <h1 className="home-title"><PandaFace size={40} /> Pandastadt</h1>
+          <h1 className="home-title"><PandaFace size={40} /> <span className="home-owner">Julia’s</span> Pandastadt</h1>
           <span className="home-sub">Lernakademie der Panda-Klasse 3b</span>
         </div>
         <button className="sound-btn" onClick={() => { setSoundOn(!sound); setSound(!sound); }} aria-label={sound ? 'Ton ausschalten' : 'Ton einschalten'}>
