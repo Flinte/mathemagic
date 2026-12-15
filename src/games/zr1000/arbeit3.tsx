@@ -74,7 +74,26 @@ const schrittPaar = (minus: boolean): [number, number] => {
   }
 };
 
-const Steps = ({ rows }: { rows: ReactNode[] }) => <div className="tk-steps">{rows.map((r, i) => <div key={i} className="tk-line">{r}</div>)}</div>;
+// Rechnen in Schritten wie im Heft: oben steht, wie zerlegt wird, jeder
+// Schritt sagt in Worten, was passiert. Ins erste Kaestchen eines Schritts
+// schreibt man das Ergebnis von oben ab — genau so wird es im Heft verlangt.
+interface Step { label: string; row: ReactNode }
+const Steps = ({ split, steps, result }: { split: ReactNode; steps: Step[]; result: ReactNode }) => (
+  <div className="tk-steps">
+    <div className="tk-split">{split}</div>
+    {steps.map((st, i) => (
+      <div key={i} className="tk-step">
+        <span className="tk-step-label">{i + 1}. Schritt: {st.label}</span>
+        <div className="tk-line">{st.row}</div>
+      </div>
+    ))}
+    <div className="tk-step tk-step-result">
+      <span className="tk-step-label">Ergebnis:</span>
+      <div className="tk-line"><b>{result}</b></div>
+    </div>
+  </div>
+);
+const ABSCHREIBEN = 'Ergebnis von oben abschreiben, dann';
 
 export const schrittPlus = (): Task => {
   const [a, b] = schrittPaar(false);
@@ -82,12 +101,14 @@ export const schrittPlus = (): Task => {
   const s1 = a + h, s2 = s1 + z, s3 = s2 + e;
   return {
     id: `sp${a}+${b}`, topic: 'schritt-plus', prompt: `Rechne in Schritten: ${a} + ${b}`,
-    view: slot => <Steps rows={[
-      <>{a} + {h} = {slot(0)}</>,
-      <>{slot(1)} + {z} = {slot(2)}</>,
-      <>{slot(3)} + {e} = {slot(4)}</>,
-      <b>{a} + {b} = {slot(5)}</b>,
-    ]} />,
+    view: slot => <Steps
+      split={<>Zerlege {b} = {h} + {z} + {e}</>}
+      steps={[
+        { label: `die ${h} dazu`, row: <>{a} + {h} = {slot(0)}</> },
+        { label: `${ABSCHREIBEN} die ${z} dazu`, row: <>{slot(1)} + {z} = {slot(2)}</> },
+        { label: `${ABSCHREIBEN} die ${e} dazu`, row: <>{slot(3)} + {e} = {slot(4)}</> },
+      ]}
+      result={<>{a} + {b} = {slot(5)}</>} />,
     answers: [s1, s1, s2, s2, s3, s3].map(String),
     hint: `Erst die Hunderter dazu, dann die Zehner, dann die Einer. Das Ergebnis einer Zeile ist der Anfang der nächsten. Achtung beim Zehnerübergang: ${Math.floor(s1 / 10) % 10} Zehner + ${z / 10} Zehner = ${Math.floor(s1 / 10) % 10 + z / 10} Zehner.`,
     solution: `${a} + ${h} = ${s1}, ${s1} + ${z} = ${s2}, ${s2} + ${e} = ${s3}`,
@@ -100,35 +121,40 @@ export const schrittMinus = (): Task => {
   const s1 = a - h, s2 = s1 - z, s3 = s2 - e;
   return {
     id: `sm${a}-${b}`, topic: 'schritt-minus', prompt: `Rechne in Schritten: ${a} − ${b}`,
-    view: slot => <Steps rows={[
-      <>{a} − {h} = {slot(0)}</>,
-      <>{slot(1)} − {z} = {slot(2)}</>,
-      <>{slot(3)} − {e} = {slot(4)}</>,
-      <b>{a} − {b} = {slot(5)}</b>,
-    ]} />,
+    view: slot => <Steps
+      split={<>Zerlege {b} = {h} + {z} + {e}</>}
+      steps={[
+        { label: `die ${h} weg`, row: <>{a} − {h} = {slot(0)}</> },
+        { label: `${ABSCHREIBEN} die ${z} weg`, row: <>{slot(1)} − {z} = {slot(2)}</> },
+        { label: `${ABSCHREIBEN} die ${e} weg`, row: <>{slot(3)} − {e} = {slot(4)}</> },
+      ]}
+      result={<>{a} − {b} = {slot(5)}</>} />,
     answers: [s1, s1, s2, s2, s3, s3].map(String),
     hint: 'Erst die Hunderter weg, dann die Zehner, dann die Einer. Das Ergebnis einer Zeile ist der Anfang der nächsten. Reichen die Einer nicht, rechne über den Zehner: erst bis zur glatten Zehnerzahl, dann den Rest.',
     solution: `${a} − ${h} = ${s1}, ${s1} − ${z} = ${s2}, ${s2} − ${e} = ${s3}`,
   };
 };
 
-// Der Weg aus dem Heft: erste Zahl auf den Zehner abrunden, zweite Zahl ganz
-// dazu, dann die Einer nachholen (273 + 348: 270 + 348, dann + 3).
+// Der Weg aus dem Heft: von der ersten Zahl die Einer abtrennen, die zweite
+// Zahl ganz dazu, dann die Einer nachholen (273 + 348: 270 + 348, dann + 3).
 export const wegHeftPlus = (): Task => {
   const [a, b] = schrittPaar(false);
   const e = a % 10 || 3;
   const a0 = a - (a % 10);
   const a1 = a0 + e;
-  if (a1 + b > 999 || e === 0) return wegHeftPlus();
+  if (a1 + b > 999) return wegHeftPlus();
   const s1 = a0 + b, s2 = s1 + e;
   return {
-    id: `wh${a1}+${b}`, topic: 'schritt-plus', prompt: `Rechne auf diesem Weg: ${a1} + ${b}`,
-    view: slot => <Steps rows={[
-      <>{a0} + {b} = {slot(0)}</>,
-      <>{slot(1)} + {e} = {slot(2)}</>,
-    ]} />,
-    answers: [s1, s1, s2].map(String),
-    hint: `Bei ${a0} + ${b}: Rechne erst ${a0} + ${Math.floor(b / 100) * 100} = ${a0 + Math.floor(b / 100) * 100}, dann + ${b % 100}. Pass auf den Zehnerübergang auf!`,
+    id: `wh${a1}+${b}`, topic: 'schritt-plus', prompt: `Rechne in zwei Schritten: ${a1} + ${b}`,
+    view: slot => <Steps
+      split={<>Zerlege {a1} = {a0} + {e}</>}
+      steps={[
+        { label: `erst ${a0} + ${b}`, row: <>{a0} + {b} = {slot(0)}</> },
+        { label: `${ABSCHREIBEN} die ${e} Einer dazu`, row: <>{slot(1)} + {e} = {slot(2)}</> },
+      ]}
+      result={<>{a1} + {b} = {slot(3)}</>} />,
+    answers: [s1, s1, s2, s2].map(String),
+    hint: `${a1} ist ${a0} und ${e}. Rechne erst ${a0} + ${b}: ${a0} + ${Math.floor(b / 100) * 100} = ${a0 + Math.floor(b / 100) * 100}, dann + ${b % 100}. Pass auf den Zehnerübergang auf! Zum Schluss kommen die ${e} Einer dazu.`,
     solution: `${a0} + ${b} = ${s1}, ${s1} + ${e} = ${s2}`,
   };
 };
@@ -138,12 +164,15 @@ export const wegHeftMinus = (): Task => {
   const big = b - (b % 10), e = b % 10;
   const s1 = a - big, s2 = s1 - e;
   return {
-    id: `wm${a}-${b}`, topic: 'schritt-minus', prompt: `Rechne auf diesem Weg: ${a} − ${b}`,
-    view: slot => <Steps rows={[
-      <>{a} − {big} = {slot(0)}</>,
-      <>{slot(1)} − {e} = {slot(2)}</>,
-    ]} />,
-    answers: [s1, s1, s2].map(String),
+    id: `wm${a}-${b}`, topic: 'schritt-minus', prompt: `Rechne in zwei Schritten: ${a} − ${b}`,
+    view: slot => <Steps
+      split={<>Zerlege {b} = {big} + {e}</>}
+      steps={[
+        { label: `erst die ${big} weg`, row: <>{a} − {big} = {slot(0)}</> },
+        { label: `${ABSCHREIBEN} die ${e} Einer weg`, row: <>{slot(1)} − {e} = {slot(2)}</> },
+      ]}
+      result={<>{a} − {b} = {slot(3)}</>} />,
+    answers: [s1, s1, s2, s2].map(String),
     hint: `Erst die glatte Zahl ${big} wegnehmen (Hunderter, dann Zehner), dann die ${e} Einer.`,
     solution: `${a} − ${big} = ${s1}, ${s1} − ${e} = ${s2}`,
   };
